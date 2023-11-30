@@ -1,6 +1,4 @@
 """Stores information on the current module version"""
-import pathlib
-
 # Authors
 __author__ = "Anime no Sekai"
 __maintainer__ = "Anime no Sekai"
