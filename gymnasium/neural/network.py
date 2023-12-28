@@ -90,17 +90,23 @@ training.
 import pathlib
 import pickle
 import typing
+import uuid
 
 import numpy as np
 from gymnasium.neural.activations import ActivationFunction, ReLU
 from gymnasium.neural.layer import Layer
+from gymnasium.neural.report import Report, SessionType
+from gymnasium.neural.reports.console import ConsoleReport
 
 
 class Network:
     """A simple neural network"""
 
     def __init__(
-        self, layers: typing.List[Layer], activation: ActivationFunction = ReLU
+        self,
+        layers: typing.List[Layer],
+        activation: ActivationFunction = ReLU,
+        report: Report = ConsoleReport(),
     ):
         """
         Initialize the network.
@@ -110,11 +116,14 @@ class Network:
         layers: list
             The layers of the network.
         activation: ActivationFunction
+        report: Report
         """
         self.layers = layers
         "The layers of the network"
         self.activation = activation
         "The activation function for the output of the network"
+        self.report = report
+        "The reporter for the network"
 
     def train(
         self,
@@ -162,6 +171,10 @@ class Network:
             be the same)
             If `inputs_validation` is a float, then this should be None.
         """
+        # Handhsaking with the reporter
+        session = uuid.uuid1()
+        self.report.handshake(session, SessionType.TRAINING)
+        self.report.input_validation(session)
         if isinstance(inputs_validation, float):
             training_size = inputs.shape[0]
             validation_size = int(inputs_validation * training_size)
@@ -198,6 +211,7 @@ class Network:
                 raise ValueError(
                     f"The elements of `expected` and `expected_validation` must have the same size, not {expected.shape[1]} and {validation_output.shape[1]}"
                 )
+        self.report.finished_input_validation(session)
         # Number of examples to use for training and validating
         training_size = inputs.shape[0]
         validation_size = validation.shape[0]
@@ -211,15 +225,12 @@ class Network:
             # We first shuffle the training data so that the mini-batches are
             # The permutation is different for each epoch
             permutation = np.random.permutation(training_size)
-            # (1): Takes every element of the array
-            # (2): Permutates the elements of the array at the 2nd dimension
-            #         (1)     (2)
-            #         vv vvvvvvvvvvvv
-            # ndarray[:, permutation]
             inputs = inputs[permutation]
             expected = expected[permutation]
             # Split training data into mini-batches
             # A batch is simply a subset of the training data
+            # This helps compute the gradients faster because we don't have to
+            # compute the gradients for the entire training data at once
             for batch in range(0, training_size, batch_size):
                 # `batch` here refers to the number of the batch (i.e. the index of the batch)
                 # for the current epoch.
@@ -288,17 +299,15 @@ class Network:
         weights_diff = []
         bias_diff = []
         # outputs[-1] represents the output of the network
+        # Here we should compute the `loss` function
         outputs_diff = outputs[-1] - expected
+        # Note: The reason why we can't use reversed on `zip` is because `zip`
+        # is a generator, and it can zip an infinite number of elements.
+        # Though less efficient, that's all we can do
         for layer, output in zip(reversed(self.layers), reversed(outputs)):
-            # The gradients of the weights and biases are the average of the
-            # gradients of the weights and biases for each example
             weights_diff.append(np.dot(outputs_diff, output.T) / inputs_length)
             bias_diff.append(np.mean(outputs_diff, axis=1, keepdims=True))
-            print(output[0])
-            print(np.array([self.activation.derivative(out) for out in output]))
-            outputs_diff = np.dot(
-                layer.weights.T, outputs_diff
-            ) * self.activation.derivative(output)
+            outputs_diff = layer.error(output, outputs_diff)
         return (reversed(weights_diff), reversed(bias_diff))
 
     def loss(self, inputs: np.ndarray, expected: np.ndarray) -> float:

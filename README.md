@@ -20,3 +20,5 @@
 - <https://paperswithcode.com/methods/category/activation-functions>
 - <http://yann.lecun.com/exdb/publis/pdf/lecun-98.pdf>
 - <https://www.asimovinstitute.org/author/fjodorvanveen/>
+- <https://towardsdatascience.com/math-neural-network-from-scratch-in-python-d6da9f29ce65>
+- <https://github.com/omaraflak/Medium-Python-Neural-Network/tree/master>

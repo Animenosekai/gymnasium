@@ -63,6 +63,9 @@ class Layer:
         for neuron, error in zip(self.neurons, errors):
             neuron.update(inputs, error, learning_rate)
 
+    def error(self, output: np.ndarray, diff: np.ndarray):
+        return np.array(np.dot(self.weights.T, diff) * neuron.activation.derivative(output) for neuron in self.neurons)
+
     @staticmethod
     def generate(
         num_neurons: int, num_inputs: int, activation: ActivationFunction = Sigmoid
@@ -73,11 +76,11 @@ class Layer:
         Parameters
         ----------
         num_neurons: int
-            The number of neurons in the layer.
+            The number of neurons in the layer. Also the number of elements in the output vector.
         num_inputs: int
-            The number of inputs to each neuron.
+            The number of inputs to each neuron. Also the number of elements in the input vector.
         activation: ActivationFunction
-            The activation function of the neurons.
+            The activation function for the neurons.
 
         Returns
         -------
