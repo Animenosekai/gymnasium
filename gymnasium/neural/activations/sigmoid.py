@@ -1,5 +1,5 @@
 import numpy as np
-from gymnasium.neural.activation import Activation
+from gymnasium.neural.activation import Activation, vectorized
 
 class Sigmoid(Activation):
     """
@@ -9,12 +9,13 @@ class Sigmoid(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return 1 / (1 + np.exp(-x))
 
     @classmethod
-    def derivative(cls, x):
-        return cls.activate(x) * (1 - cls.activate(x))
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
+        val = cls.activate(x)
+        return val * (1 - val)
 
 
 Logistic = Sigmoid
@@ -29,11 +30,11 @@ class Swish(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return x * Sigmoid.activate(x)
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return Sigmoid.activate(x) + x * Sigmoid.derivative(x)
 
 class SiLU(Activation):
@@ -44,11 +45,11 @@ class SiLU(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return x * Sigmoid.activate(x)
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return Sigmoid.activate(x) + x * Sigmoid.derivative(x)
 
 SigmoidLU = SiLU
@@ -63,9 +64,11 @@ class HardSigmoid(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    @vectorized
+    def activate(self, x: float) -> float:
         return min(1, max(0, x / 2 + 0.5))
 
     @classmethod
-    def derivative(cls, x):
+    @vectorized
+    def derivative(self, x: float) -> float:
         return 0.5 if 0 < x < 1 else 0

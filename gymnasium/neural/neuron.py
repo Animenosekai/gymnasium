@@ -23,7 +23,7 @@ class Neuron:
     activation: ActivationFunction = Sigmoid
     "The activation function of the neuron. This changes the output of the neuron."
 
-    def forward(self, inputs: np.ndarray) -> float:
+    def forward(self, inputs: np.ndarray) -> np.ndarray:
         """
         Compute the output of the neuron.
 
@@ -37,10 +37,10 @@ class Neuron:
         float
             The output of the neuron.
         """
-        #                                   Applying the weights and  Adding the
-        #                      Activate      flatting a single value        bias
-        #                      vvvvvvvv    vvvvvvvvvvvvvvvvvvvvvvvvv   vvvvvvvvv
-        return self.activation.activate(np.dot(inputs, self.weights) + self.bias)
+        #                                            Applying the weights and  Adding the
+        #                      Activate            flattening to single value        bias
+        #                      vvvvvvvv             vvvvvvvvvvvvvvvvvvvvvvvvv   vvvvvvvvv
+        return self.activation.activate(np.array(np.dot(inputs, self.weights) + self.bias))
 
     # This allows us to call the neuron like a function.
     # Example
@@ -49,23 +49,21 @@ class Neuron:
     # output = neuron(inputs)
     __call__ = forward
 
-    def update(self, inputs: np.ndarray, error: float, learning_rate: float):
+    def update(self, weight_error: np.ndarray, bias_error: float, learning_rate: float):
         """
         Update the weights and bias of the neuron.
 
         Parameters
         ----------
-        inputs: np.ndarray
-            The input to the neuron.
-        error: float
-            The error of the neuron.
+        weight_error: float
+            The error for the weight.
+        bias_error: float
+            The error for the bias.
         learning_rate: float
             The learning rate of the neuron.
         """
-        # This is the error for the neuron (modified by the learning rate)
-        errored = learning_rate * error
-        self.weights += errored * inputs
-        self.bias += errored
+        self.weights -= learning_rate * weight_error
+        self.bias -= learning_rate * bias_error
 
     @staticmethod
     def generate(num_inputs: int, activation: ActivationFunction = Sigmoid) -> "Neuron":

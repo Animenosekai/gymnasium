@@ -1,3 +1,0 @@
-class Optimizer:
-    pass
-

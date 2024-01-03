@@ -9,11 +9,11 @@ class ArcTangent(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return np.arctan(x)
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return 1 / (np.power(x, 2) + 1)
 
 ArcTan = ArcTangent

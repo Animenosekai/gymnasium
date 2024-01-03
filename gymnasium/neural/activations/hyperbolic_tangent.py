@@ -10,7 +10,7 @@ class HyperbolicTangent(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         """
         Parameters
         ----------
@@ -20,7 +20,7 @@ class HyperbolicTangent(Activation):
         return np.tanh(x)
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         """
         Parameters
         ----------
@@ -43,11 +43,11 @@ class TanhExp(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return np.tanh(np.exp(x))
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return np.power(1 / np.cosh(np.exp(x)), 2) * np.exp(x)
 
 TanhExponential = TanhExp

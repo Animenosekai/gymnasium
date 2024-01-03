@@ -10,8 +10,7 @@ from .gelu import GELU, GaussianErrorLinearUnit, GaussianErrorLU
 from .hyperbolic_tangent import (HyperbolicTangent,
                                  HyperbolicTangetExponential, TanH, Tanh,
                                  TanhE, TanhExp, TanhExponential, tanh)
-from .identity import Identity
-from .linear import Linear
+from .identity import Identity, Linear
 from .maxout import Maxout, MaxOut
 from .radial_basis import RadialBasis
 from .relu import (HardSwish, LeakyRectifiedLinearUnit, LeakyReLU,

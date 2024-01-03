@@ -9,9 +9,9 @@ class RadialBasis(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return np.exp(-np.power(x, 2))
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return -2 * x * np.exp(-np.power(x, 2))

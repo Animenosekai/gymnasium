@@ -1,5 +1,6 @@
 import numpy as np
-from gymnasium.neural.activation import Activation
+from gymnasium.neural.activation import Activation, vectorized
+
 
 class ELU(Activation):
     """
@@ -17,15 +18,23 @@ class ELU(Activation):
         self.alpha = alpha
         super().__init__()
 
-    def activate(self, x):
+    # Check note at `binary_step.py` regarding `vectorized`
+
+    @vectorized
+    def activate(self, x) -> float:
         """
         Parameters
         ----------
         x
         cls
+
+        Returns
+        -------
+        float
         """
         return self.alpha * (np.exp(x) - 1) if x < 0 else x
-    
+
+    @vectorized
     def derivative(self, x):
         """
         Parameters
@@ -33,7 +42,7 @@ class ELU(Activation):
         x
         cls
         """
-        return self.activate(x) + self.alpha if x < 0 else 1
+        return self.alpha * (np.exp(x) - 1) + self.alpha if x < 0 else 1
 
 
 ExponentialLU = ELU
@@ -57,7 +66,7 @@ class SELU(Activation):
         self.alpha = alpha
         self.beta = beta
         super().__init__()
-    
+
     def activate(self, x):
         """
         Parameters
@@ -76,5 +85,7 @@ class SELU(Activation):
         """
         return self.beta * (self.alpha if x < 0 else 1)
 
+
 ScaledExponentialLU = SELU
 ScaledExponentialLinearUnit = SELU
+

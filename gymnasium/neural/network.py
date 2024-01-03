@@ -90,23 +90,30 @@ training.
 import pathlib
 import pickle
 import typing
-import uuid
 
 import numpy as np
-from gymnasium.neural.activations import ActivationFunction, ReLU
+from gymnasium.neural.activations import ActivationFunction, Identity
 from gymnasium.neural.layer import Layer
-from gymnasium.neural.report import Report, SessionType
-from gymnasium.neural.reports.console import ConsoleReport
+from gymnasium.neural.regularizations import (Disabled, Regularization,
+                                              RegularizationMethod)
+from gymnasium.neural.report import (Reporter, TrainingReport, VoidReport,
+                                     reportable)
+from gymnasium.neural.set import Set
+from gymnasium.neural.state import State, StateType
+from gymnasium.neural.states import TrainingState
+
+# Constants
+EPSILON = 1e-07
+T = typing.TypeVar("T")
+AdaptiveParameter = typing.Union[T, typing.Callable[[StateType], T]]
+Number = typing.Union[int, float]
 
 
 class Network:
     """A simple neural network"""
 
     def __init__(
-        self,
-        layers: typing.List[Layer],
-        activation: ActivationFunction = ReLU,
-        report: Report = ConsoleReport(),
+        self, layers: typing.List[Layer], activation: ActivationFunction = Identity
     ):
         """
         Initialize the network.
@@ -122,164 +129,112 @@ class Network:
         "The layers of the network"
         self.activation = activation
         "The activation function for the output of the network"
-        self.report = report
-        "The reporter for the network"
 
+    @reportable(TrainingState)
     def train(
         self,
-        inputs: np.ndarray,
-        expected: np.ndarray,
-        epochs: int,
-        batch_size: int | None = None,
-        learning_rate: float = 0.001,
-        inputs_validation: typing.Union[np.ndarray, float] = 0.1,
-        expected_validation: typing.Optional[np.ndarray] = None,
+        state: TrainingState,
+        training_set: Set,
+        epochs: AdaptiveParameter[int, TrainingState],
+        validation_set: typing.Union[Set, float] = 0.2,
+        batch_size: AdaptiveParameter[int, TrainingState] = 1,
+        learning_rate: AdaptiveParameter[float, TrainingState] = 0.01,
+        regularization: RegularizationMethod = Disabled,
+        report: Reporter[TrainingReport] = VoidReport(),
     ):
         """
         Train the network.
 
         Parameters
         ----------
-        inputs: np.ndarray
-            The training data, an array of input elements
-        expected: np.ndarray
-            The training labels, an array of output elements, where each output
-            is at the same index as the corresponding input.
-            (Note that this implies that the number of inputs and outputs must
-            be the same)
+        training_set: Set
+            The training set.
         epochs: int
             The number of epochs to train for.
             This is the number of times the network is trained on the entire
             training set.
-        batch_size: int, default = None
-            The size of the mini-batches. If None, then the size of the
-            mini-batches is the size of the training data (i.e. there is no
-            mini-batch)
-        learning_rate: float, default = 0.001
+        validation_set: Set | float, default = 0.2
+            The validation set.
+        batch_size: AdaptiveParameter | int, default = 1
+            The size of the mini-batches. The whole batch will be passed through the network
+            at once, and the average of the gradients will be used to update the weights.
+        learning_rate: AdaptiveParameter | float, default = 0.001
             The learning rate. This is the rate at which the parameters of the
             network are updated.
-        inputs_validation: ForwardRef('np.ndarray') | float, default = 0.1
-            The validation data, which is used to know of how well the network
-            is performing during training.
-            If this is a float, then the validation data is a random subset of
-            the training data, where the size of the subset is the float
-            multiplied by the size of the training data.
-        expected_validation: ForwardRef('np.ndarray') | NoneType | np.ndarray, default = None
-            The validation expected outputs, which is used to know of how well
-            the network is performing during training.
-            (Note that this implies that the number of inputs and outputs must
-            be the same)
-            If `inputs_validation` is a float, then this should be None.
+        regularization: RegularizationMethod
+            The regularization method.
         """
-        # Handhsaking with the reporter
-        session = uuid.uuid1()
-        self.report.handshake(session, SessionType.TRAINING)
-        self.report.input_validation(session)
-        if isinstance(inputs_validation, float):
-            training_size = inputs.shape[0]
-            validation_size = int(inputs_validation * training_size)
-            # Making a random permutation of the training data
-            permutation = np.random.permutation(training_size)
-            # Taking the first `validation_size` elements of the permutation
-            validation = inputs[permutation[:validation_size]]
-            validation_output = expected[permutation[:validation_size]]
-            # The rest is left as for training
-            inputs = inputs[permutation[validation_size:]]
-            expected = expected[permutation[validation_size:]]
+        report.input_validation(state)
+        if isinstance(validation_set, (int, float)):
+            # If `validation_set` is a float, then it must be a percentage
+            # of the training data to use for validation
+            state.sets.training, state.sets.validation = training_set.partition(
+                1 - validation_set, validation_set
+            )
         else:
-            # If `inputs_validation` is not a float, then it must be an array of elements
-            validation: np.ndarray = inputs_validation
-            validation_output = expected_validation
-            # Checking that the inputs and outputs are the same size
-            if not isinstance(validation_output, np.ndarray):
-                raise TypeError(
-                    f"`expected_validation` must be an np.ndarray, not {type(expected_validation)}"
-                )
-            if inputs.shape[0] != expected.shape[0]:
-                raise ValueError(
-                    f"The number of inputs ({inputs.shape[0]}) must be the same as the number of outputs ({expected.shape[0]})"
-                )
-            if validation.shape[0] != validation_output.shape[0]:
-                raise ValueError(
-                    f"The number of validation inputs ({validation_output.shape[0]}) must be the same as the number of validation outputs ({validation_output.shape[0]})"
-                )
-            if inputs.shape[1] != validation.shape[1]:
-                raise ValueError(
-                    f"The elements of `inputs` and `inputs_validation` must have the same size, not {inputs.shape[1]} and {validation.shape[1]}"
-                )
-            if expected.shape[1] != validation_output.shape[1]:
-                raise ValueError(
-                    f"The elements of `expected` and `expected_validation` must have the same size, not {expected.shape[1]} and {validation_output.shape[1]}"
-                )
-        self.report.finished_input_validation(session)
-        # Number of examples to use for training and validating
-        training_size = inputs.shape[0]
-        validation_size = validation.shape[0]
-        # The size of an element
-        element_size = inputs.shape[1]
-        # If there is no mini-batch, then the size of the mini-batch is the size of the training data
-        batch_size = batch_size or training_size
-        for epoch in range(1, epochs + 1):
+            state.sets.training = training_set
+            state.sets.validation = validation_set
+        state.hyper.set_epochs(epochs)
+        state.hyper.set_batch_size(batch_size)
+        state.hyper.set_learning_rate(learning_rate)
+        report.finished_input_validation(state)
+        while state.hyper.epochs - state.epoch > 0:
             # An epoch is a single pass through the training data
-            print(f"Epoch {epoch}/{epochs}")
+            state.epoch += 1
+            report.new_epoch(state)
             # We first shuffle the training data so that the mini-batches are
             # The permutation is different for each epoch
-            permutation = np.random.permutation(training_size)
-            inputs = inputs[permutation]
-            expected = expected[permutation]
+            state.sets.training.shuffle()
             # Split training data into mini-batches
             # A batch is simply a subset of the training data
             # This helps compute the gradients faster because we don't have to
             # compute the gradients for the entire training data at once
-            for batch in range(0, training_size, batch_size):
-                # `batch` here refers to the number of the batch (i.e. the index of the batch)
-                # for the current epoch.
-                # Taking an extract of the elements, with the size of the batch.
-                inputs_batch = inputs[batch : batch + batch_size]
-                expected_batch = expected[batch : batch + batch_size]
+            state.batch = 0
+            for batch in state.sets.training.batches(state.hyper.batch_size):
+                state.batch += 1
+                report.new_batch(state)
                 for layer, weights_diff, bias_diff in zip(
-                    self.layers, *self.backprop(inputs_batch, expected_batch)
+                    self.layers, *self.backprop(batch)
                 ):
-                    layer.update(inputs_batch, weights_diff, learning_rate)
-            # compute training and validation loss
-            loss = self.loss(inputs, expected)
-            loss_validation = self.loss(validation, validation_output)
-            print(f"Loss: {loss:.4f}, Loss validation: {loss_validation:.4f}")
+                    layer.update(weights_diff, bias_diff, state.hyper.learning_rate)
+            # compute validation loss and accuracy
+            report.calculating_loss(state)
+            state.losses.append(self.loss(state.sets.validation))
+            report.new_loss(state)
+            report.calculating_accuracy(state)
+            state.accuracies.append(self.accuracy(state.sets.validation))
+            report.new_accuracy(state)
 
-    def forward(self, input: np.ndarray):
+    def forward(self, inputs: np.ndarray):
         """
         Compute the output of the network.
 
         Parameters
         ----------
-        input: np.ndarray
-            The input to the network, an array of shape (n, m) where n is the
-            number of inputs and m is the number of examples.
+        inputs: np.ndarray
+            The input to the network
 
         Returns
         -------
         np.ndarray
-            The output of the network, an array of shape (k, m) where k is the
-            number of outputs and m is the number of examples.
+            The output of the network.
         """
         for layer in self.layers:
-            input = layer.forward(input)
-        return self.activation.activate(input)
+            inputs = layer.forward(inputs)
+        return self.activation.activate(inputs)
 
     def backprop(
-        self, inputs: np.ndarray, expected: np.ndarray
+        self, training_set: Set, regularization: RegularizationMethod = Disabled
     ) -> typing.Tuple[typing.Iterable, typing.Iterable]:
         """
         Compute the gradients.
 
         Parameters
         ----------
-        inputs: np.ndarray
-            The training data, an array of shape (n, m) where n is the number
-            of inputs and m is the number of examples.
-        expected: np.ndarray
-            The training labels, an array of shape (k, m) where k is the number
-            of outputs and m is the number of examples.
+        training_set: Set | neural.set.Set
+            The training set.
+        regularization: RegularizationMethod
+            The regularization method.
 
         Returns
         -------
@@ -287,12 +242,14 @@ class Network:
             The gradients of the weights.
             The gradients of the biases.
         """
-        # The size of the training set
-        inputs_length = inputs.shape[0]
+        # The size of the training set, also the batch size
+        # inputs_length = inputs.shape[0]
         # We go forward through the network
         # and keep track of each layer's output
-        outputs = [inputs]
-        for layer in self.layers:
+        outputs = [training_set.inputs]
+        for index, layer in enumerate(self.layers):
+            # print("Layer", index)
+            # print("Outputs shapes", [output.shape for output in outputs])
             outputs.append(layer.forward(outputs[-1]))
         # Then we go backwards through the network
         # and compute the gradients of the weights and biases
@@ -300,58 +257,56 @@ class Network:
         bias_diff = []
         # outputs[-1] represents the output of the network
         # Here we should compute the `loss` function
-        outputs_diff = outputs[-1] - expected
-        # Note: The reason why we can't use reversed on `zip` is because `zip`
-        # is a generator, and it can zip an infinite number of elements.
-        # Though less efficient, that's all we can do
-        for layer, output in zip(reversed(self.layers), reversed(outputs)):
-            weights_diff.append(np.dot(outputs_diff, output.T) / inputs_length)
-            bias_diff.append(np.mean(outputs_diff, axis=1, keepdims=True))
-            outputs_diff = layer.error(output, outputs_diff)
+        outputs_diff = outputs[-1] - training_set.expected
+        last_weights = self.layers[-1].weights
+        for layer, output in zip(reversed(self.layers[:-1]), reversed(outputs[:-1])):
+            # Because we use mini-batches, we need to average the gradients
+            # weights_diff.append(np.sum(np.dot(output.T, outputs_diff)) / inputs_length + l2_lambda * layer.weights)
+            # Maybe change the `axis` parameter ?
+            weights_diff.append(np.mean(np.dot(output.T, outputs_diff), axis=1))
+            bias_diff.append(np.mean(outputs_diff, axis=1))
+            last_outputs_diff = outputs_diff
+            outputs_diff = layer.error(outputs_diff, last_weights, output)
+            print("Diff", last_outputs_diff)
+            print("Diff", outputs_diff)
+            print("Diff", last_outputs_diff != outputs_diff)
+            last_weights = layer.weights
         return (reversed(weights_diff), reversed(bias_diff))
 
-    def loss(self, inputs: np.ndarray, expected: np.ndarray) -> float:
+    def loss(self, set: Set) -> float:
         """
         Compute the loss.
 
         Parameters
         ----------
-        inputs: np.ndarray
-            The training data, an array of shape (n, m) where n is the number
-            of inputs and m is the number of examples.
-        expected: np.ndarray
-            The training labels, an array of shape (k, m) where k is the number
-            of outputs and m is the number of examples.
+        set: Set
+            The set to compute the loss for.
 
         Returns
         -------
         float
             The loss.
         """
-        m = inputs.shape[1]
-        A = self.forward(inputs)
-        return -np.sum(expected * np.log(A)) / m
+        output = self.forward(set.inputs)
+        return np.mean(np.sum(np.square(set.expected - output), axis=1))
 
-    def accuracy(self, outputs: np.ndarray, expected: np.ndarray) -> float:
+    def accuracy(self, set: Set) -> float:
         """
         Compute the accuracy.
 
         Parameters
         ----------
-        outputs: np.ndarray
-        expected: np.ndarray
-            The training labels, an array of shape (k, m) where k is the number
-            of outputs and m is the number of examples.
-        inputs: np.ndarray
-            The training data, an array of shape (n, m) where n is the number
-            of inputs and m is the number of examples.
+        set: Set
+            The set to compute the accuracy for.
 
         Returns
         -------
         float
             The accuracy.
         """
-        return np.mean(np.argmax(outputs, axis=0) == np.argmax(expected, axis=0))
+        outputs = self.forward(set.inputs)
+        # return np.mean(np.argmax(outputs, axis=0) == np.argmax(set.expected, axis=0))
+        return np.mean(np.argmax(outputs, axis=0) == np.argmax(set.expected, axis=0))
 
     def predict(self, inputs: np.ndarray) -> np.ndarray:
         """
@@ -369,8 +324,9 @@ class Network:
             The predicted labels, an array of shape (k, m) where k is the
             number of outputs and m is the number of examples.
         """
-        A = self.forward(inputs)
-        return np.argmax(A, axis=0)
+        outputs = self.forward(inputs)
+        # return np.argmax(outputs, axis=0)
+        return np.argmax(outputs, axis=1)
 
     def save(self, filename: str | pathlib.Path):
         """

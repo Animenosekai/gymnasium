@@ -10,7 +10,7 @@ class SoftSign(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         """
         Parameters
         ----------
@@ -20,7 +20,7 @@ class SoftSign(Activation):
         return x / (1 + np.abs(x))
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         """
         Parameters
         ----------

@@ -10,7 +10,7 @@ class SoftPlus(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         """
         Parameters
         ----------
@@ -20,7 +20,7 @@ class SoftPlus(Activation):
         return np.log(1 + np.exp(x))
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         """
         Parameters
         ----------
@@ -37,11 +37,11 @@ class Mish(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return x * np.tanh(SoftPlus.activate(x))
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return np.tanh(SoftPlus.activate(x)) + x * np.power(
             1 / np.cosh(SoftPlus.activate(x)), 2
         ) * 1 / (1 + np.exp(x))
@@ -54,9 +54,9 @@ class ShiftedSoftPlus(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return SoftPlus.activate(x) - np.log(2)
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return SoftPlus.derivative(x)

@@ -1,69 +1,153 @@
-from uuid import UUID
+from typing import Any
 
-from gymnasium.neural.report import Report, SessionType
+from gymnasium.neural.report import Report, TrainingReport
+from gymnasium.neural.states import State, TrainingState
 
 
-class ConsoleReport(Report):
-    """A report that outputs to the console."""
+class ConsoleReport(TrainingReport, Report):
+    """
+    A report that outputs to the console.
 
-    def log(self, session: UUID, message: str):
+    Raises
+    ------
+    error
+    """
+
+    def __init__(self) -> None:
+        """"""
+        super().__init__()
+
+    def log(self, state: State, *msgs: Any, **kwargs: Any):
         """
         Parameters
         ----------
-        session: UUID
+        state: State
+        msgs
+        kwargs
         message: str
         """
-        print(f"ℹ️ (gymnasium) Session {session}: {message}")
+        print(
+            f"(gymnasium) ℹ️ Session {str(state.id).partition('-')[0]}:",
+            *msgs,
+            **kwargs,
+        )
 
-    def debug(self, session: UUID, message: str):
+    def debug(self, state: State, *msgs: Any, **kwargs: Any):
         """
         Parameters
         ----------
-        session: UUID
+        state: State
+        msgs
+        kwargs
         message: str
         """
-        print(f"🧑\u200d💻 (gymnasium) Session {session}: {message}")
+        session = str(state.id).partition("-")[0]
+        print(f"(gymnasium) 💻 Session {session}:", *msgs, **kwargs)
 
-    def warn(self, session: UUID, message: str):
+    def warn(self, state: State, *msgs: Any, **kwargs: Any):
         """
         Parameters
         ----------
-        session: UUID
+        state: State
+        msgs
+        kwargs
         message: str
         """
-        print(f"⚠️ (gymnasium) Session {session}: {message}")
+        session = str(state.id).partition("-")[0]
+        print(f"(gymnasium) ⚠️ Session {session}:", *msgs, **kwargs)
 
-    def error(self, session: UUID, error: Exception):
+    def error(self, state: State, error: Exception, *msgs: Any, **kwargs: Any):
         """
         Parameters
         ----------
-        session: UUID
+        state: State
         error: Exception
-        """
-        print(f"❌ (gymnasium) Session {session}: {error}")
+        msgs
+        kwargs
 
-    def handshake(self, session: UUID, session_type: SessionType):
+        Raises
+        ------
+        error
+        """
+        session = str(state.id).partition("-")[0]
+        print(f"(gymnasium) ❌ Session {session}:", *msgs, **kwargs)
+        raise error
+
+    def handshake(self, state: State):
         """
         Parameters
         ----------
-        session: UUID
+        state: State
         session_type: SessionType
         """
-        print(f"🤝 (gymnasium) Handshake from {session}, starting a {session_type}")
+        super().handshake(state)
+        self.debug(state, f"🤝 Handshake, starting a {type(state)}")
 
-    def input_validation(self, session: UUID):
+    def input_validation(self, state: TrainingState):
         """
         Parameters
         ----------
-        session: UUID
+        state: TrainingState
         """
-        self.log(session, "Validating input")
+        return self.debug(state, "🔍 Input validation")
 
-    def finished_input_validation(self, session: UUID):
+    def finished_input_validation(self, state: TrainingState):
         """
         Parameters
         ----------
-        session: UUID
+        state: TrainingState
         """
-        self.log(session, "Finished validating input")
+        return self.debug(state, "✅ Finished input validation")
+
+    def new_epoch(self, state: TrainingState):
+        """
+        Parameters
+        ----------
+        state: TrainingState
+        """
+        self.debug(state, f"🔄 Epoch {state.epoch}/{state.hyper.epochs}")
+
+    def new_batch(self, state: TrainingState):
+        """
+        Parameters
+        ----------
+        state: TrainingState
+        """
+        self.debug(
+            state,
+            f"🔄 Epoch {state.epoch}, Batch {state.batch}/{len(state.sets.training) // state.hyper.batch_size}",
+            end="\r",
+        )
+
+    def calculating_loss(self, state: TrainingState):
+        """
+        Parameters
+        ----------
+        state: TrainingState
+        """
+        self.debug(state, "📊 Calculating loss")
+
+    def new_loss(self, state: TrainingState):
+        """
+        Parameters
+        ----------
+        state: TrainingState
+        """
+        self.debug(state, f"📉 Calculated loss: {state.losses[-1]}")
+
+    def calculating_accuracy(self, state: TrainingState):
+        """
+        Parameters
+        ----------
+        state: TrainingState
+        """
+        self.debug(state, "📊 Calculating accuracy")
+
+    def new_accuracy(self, state: TrainingState):
+        """
+        Parameters
+        ----------
+        state: TrainingState
+        """
+        self.debug(state, f"📈 Calculated accuracy: {state.accuracies[-1]}")
 

@@ -10,11 +10,11 @@ class GELU(Activation):
     """
 
     @classmethod
-    def activate(cls, x):
+    def activate(cls, x: np.ndarray) -> np.ndarray:
         return 0.5 * x * (1 + math.erf(x / np.sqrt(2)))
 
     @classmethod
-    def derivative(cls, x):
+    def derivative(cls, x: np.ndarray) -> np.ndarray:
         return 0.5 * (
             1
             + math.erf(x / np.sqrt(2))
