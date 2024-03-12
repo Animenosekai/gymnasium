@@ -193,20 +193,9 @@ class Network:
             for batch in state.sets.training.batches(state.hyper.batch_size):
                 state.batch += 1
                 report.new_batch(state)
-<<<<<<< HEAD
-                b = self.backprop(batch)
-                report.log(state, list(b[0]), list(b[1]))
                 for layer, weights_diff, bias_diff in zip(
                     self.layers, *self.backprop(batch)
                 ):
-                    # report.log(state, "Weights Gradient", weights_diff)
-                    # report.log(state, "Bias Gradient", bias_diff)
-                    # input("Press enter to continue")
-=======
-                for layer, weights_diff, bias_diff in zip(
-                    self.layers, *self.backprop(batch)
-                ):
->>>>>>> main
                     layer.update(weights_diff, bias_diff, state.hyper.learning_rate)
             # compute validation loss and accuracy
             report.calculating_loss(state)
@@ -267,26 +256,6 @@ class Network:
         weights_diff = []
         bias_diff = []
         # outputs[-1] represents the output of the network
-<<<<<<< HEAD
-        outputs_diff = np.square(training_set.expected-outputs[-1])
-        last_weights = self.layers[-1].weights
-        for layer, output in zip(reversed(self.layers), reversed(outputs)):
-            # Because we use mini-batches, we need to average the gradients
-            # weights_diff.append(np.sum(np.dot(output.T, outputs_diff)) / inputs_length + l2_lambda * layer.weights)
-            # Maybe change the `axis` parameter ?
-            # weights_diff.append(np.mean(np.dot(output.T, outputs_diff), axis=1))
-            weights_diff.append(np.mean(np.matmul(output.T, outputs_diff, axis=1)))
-            bias_diff.append(np.mean(outputs_diff, axis=1))
-            #last_outputs_diff = outputs_diff
-            outputs_diff = layer.error(outputs_diff, last_weights, output)
-            # print("Diff", last_outputs_diff)
-            # print("Diff", outputs_diff)
-            # print("Diff", last_outputs_diff != outputs_diff)
-            last_weights = layer.weights
-        return (reversed(weights_diff), reversed(bias_diff))
-
-    def loss(self, set: Set, output: typing.Optional[np.ndarray] = None) -> float:
-=======
         # Here we should compute the `loss` function
         outputs_diff = outputs[-1] - training_set.expected
         last_weights = self.layers[-1].weights
@@ -305,7 +274,6 @@ class Network:
         return (reversed(weights_diff), reversed(bias_diff))
 
     def loss(self, set: Set) -> float:
->>>>>>> main
         """
         Compute the loss.
 
@@ -319,11 +287,7 @@ class Network:
         float
             The loss.
         """
-<<<<<<< HEAD
-        output = output or self.forward(set.inputs)
-=======
         output = self.forward(set.inputs)
->>>>>>> main
         return np.mean(np.sum(np.square(set.expected - output), axis=1))
 
     def accuracy(self, set: Set) -> float:
