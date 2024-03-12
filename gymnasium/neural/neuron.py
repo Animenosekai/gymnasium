@@ -62,8 +62,11 @@ class Neuron:
         learning_rate: float
             The learning rate of the neuron.
         """
+        weights = self.weights
+        bias = self.bias
         self.weights -= learning_rate * weight_error
         self.bias -= learning_rate * bias_error
+        _ = True
 
     @staticmethod
     def generate(num_inputs: int, activation: ActivationFunction = Sigmoid) -> "Neuron":

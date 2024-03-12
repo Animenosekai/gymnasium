@@ -248,30 +248,32 @@ class Network:
         # and keep track of each layer's output
         outputs = [training_set.inputs]
         for index, layer in enumerate(self.layers):
-            # print("Layer", index)
-            # print("Outputs shapes", [output.shape for output in outputs])
             outputs.append(layer.forward(outputs[-1]))
         # Then we go backwards through the network
         # and compute the gradients of the weights and biases
         weights_diff = []
         bias_diff = []
         # outputs[-1] represents the output of the network
-        # Here we should compute the `loss` function
-        outputs_diff = outputs[-1] - training_set.expected
+        outputs_diff = self.loss_derivative(outputs[-1], training_set.expected)
         last_weights = self.layers[-1].weights
-        for layer, output in zip(reversed(self.layers[:-1]), reversed(outputs[:-1])):
+        for layer, output in zip(reversed(self.layers), reversed(outputs[:-1])):
             # Because we use mini-batches, we need to average the gradients
-            # weights_diff.append(np.sum(np.dot(output.T, outputs_diff)) / inputs_length + l2_lambda * layer.weights)
-            # Maybe change the `axis` parameter ?
-            weights_diff.append(np.mean(np.dot(output.T, outputs_diff), axis=1))
+            
+            # TODO: Remember to add the regularization and activation derivative
             bias_diff.append(np.mean(outputs_diff, axis=1))
+            weights_diff.append(np.mean(np.dot(output.T, outputs_diff), axis=1))
             last_outputs_diff = outputs_diff
-            outputs_diff = layer.error(outputs_diff, last_weights, output)
-            print("Diff", last_outputs_diff)
-            print("Diff", outputs_diff)
-            print("Diff", last_outputs_diff != outputs_diff)
+            outputs_diff = np.dot(last_outputs_diff, last_weights.T)
             last_weights = layer.weights
         return (reversed(weights_diff), reversed(bias_diff))
+
+    def loss_function(self, output: np.ndarray, expected: np.ndarray) -> float:
+        return np.mean(np.sum(np.square(expected - output), axis=1))
+    
+    def loss_derivative(self, output: np.ndarray, expected: np.ndarray) -> np.ndarray:
+        # return output - expected
+        # Derivative of `(expected - output)^2` in respect to `output`
+        return (-2) * (expected - output)
 
     def loss(self, set: Set) -> float:
         """
@@ -288,7 +290,7 @@ class Network:
             The loss.
         """
         output = self.forward(set.inputs)
-        return np.mean(np.sum(np.square(set.expected - output), axis=1))
+        return self.loss_function(output, set.expected)
 
     def accuracy(self, set: Set) -> float:
         """

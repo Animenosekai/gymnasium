@@ -7,9 +7,9 @@ from gymnasium.neural.reports.console import ConsoleReport
 from gymnasium.neural.states import TrainingState
 
 def proportional_learning_rate(state: TrainingState) -> float:
-    return 3 / (state.epoch + 1)
+    return .02
 
-SIZE = 10000
+SIZE = 10
 x = np.random.random_integers(1, SIZE, SIZE)
 x = np.array([[i] for i in x])
 train_set, test_set = Set(x, 2 * x).partition(0.9, 0.1)
