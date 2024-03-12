@@ -37,7 +37,9 @@ class Layer:
         # Compute the output of each neuron
         # This returns what the current neurons think the output should be
         if inputs.ndim >= 2:
-            return np.array([[neuron.forward(input) for neuron in self.neurons] for input in inputs])
+            return np.array(
+                [[neuron.forward(input) for neuron in self.neurons] for input in inputs]
+            )
         # `inputs` is only a single element
         return np.array([neuron.forward(inputs) for neuron in self.neurons])
 
@@ -48,32 +50,48 @@ class Layer:
     # outputs = layer(inputs)
     __call__ = forward
 
-    def update(self, weight_errors: np.ndarray, bias_errors: np.ndarray, learning_rate: float):
+    def update(
+        self, weight_errors: np.ndarray, bias_errors: np.ndarray, learning_rate: float
+    ):
         """
         Update the weights and biases of the layer.
         Also called backpropagation.
 
         Parameters
         ----------
-        weight_errors: np.ndarray[np.ndarray]
+        weight_errors: np.ndarray | np.ndarray[np.ndarray]
             The errors for the weights.
+            One array for each neuron.
         bias_errors: np.ndarray
             The errors of the layer.
+            One value for each neuron.
         learning_rate: float
             The learning rate of the layer.
         """
         # Update each neuron with its error
-        for neuron, weight_error, bias_error in zip(self.neurons, weight_errors, bias_errors):
+        for neuron, weight_error, bias_error in zip(
+            self.neurons, np.atleast_1d(weight_errors), np.atleast_1d(bias_errors)
+        ):
             neuron.update(weight_error, bias_error, learning_rate)
 
     def error(self, diff: np.ndarray, last_weights: np.ndarray, output: np.ndarray):
-        """Compute the error for the previous layer"""
+        """
+        Compute the error for the previous layer
+
+        Parameters
+        ----------
+        diff: np.ndarray
+        last_weights: np.ndarray
+        output: np.ndarray
+        """
         # output2_diff == np.dot(output3 - expected, layer3.weights.T) * relu_prime(output2)
         # return np.dot(diff, last_weights.T) * [neuron.activation.derivative(output) for neuron in self.neurons]
         # return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
         print("shape", output.shape)
         print("derivative", self.neurons[0].activation.derivative(output).shape)
-        return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
+        return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(
+            output
+        )
 
     @staticmethod
     def generate(

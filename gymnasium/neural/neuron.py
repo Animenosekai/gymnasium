@@ -62,10 +62,12 @@ class Neuron:
         learning_rate: float
             The learning rate of the neuron.
         """
-        weights = self.weights
+        weight = self.weights[0]
         bias = self.bias
         self.weights -= learning_rate * weight_error
         self.bias -= learning_rate * bias_error
+        new_weight = self.weights[0]
+        new_bias = self.bias
         _ = True
 
     @staticmethod

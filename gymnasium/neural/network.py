@@ -258,7 +258,6 @@ class Network:
         last_weights = self.layers[-1].weights
         for layer, output in zip(reversed(self.layers), reversed(outputs[:-1])):
             # Because we use mini-batches, we need to average the gradients
-            
             # TODO: Remember to add the regularization and activation derivative
             bias_diff.append(np.mean(outputs_diff, axis=1))
             weights_diff.append(np.mean(np.dot(output.T, outputs_diff), axis=1))
@@ -268,12 +267,32 @@ class Network:
         return (reversed(weights_diff), reversed(bias_diff))
 
     def loss_function(self, output: np.ndarray, expected: np.ndarray) -> float:
+        """
+        Parameters
+        ----------
+        output: np.ndarray
+        expected: np.ndarray
+
+        Returns
+        -------
+        float
+        """
         return np.mean(np.sum(np.square(expected - output), axis=1))
-    
+
     def loss_derivative(self, output: np.ndarray, expected: np.ndarray) -> np.ndarray:
+        """
+        Parameters
+        ----------
+        output: np.ndarray
+        expected: np.ndarray
+
+        Returns
+        -------
+        np.ndarray
+        """
         # return output - expected
         # Derivative of `(expected - output)^2` in respect to `output`
-        return (-2) * (expected - output)
+        return -2 * (expected - output)
 
     def loss(self, set: Set) -> float:
         """

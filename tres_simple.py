@@ -1,20 +1,30 @@
 import numpy as np
-from gymnasium.neural.activations import Identity
+from gymnasium.neural.activations import Identity, Sigmoid
 from gymnasium.neural.layer import Layer
-from gymnasium.neural.network import Network
+from gymnasium.neural.network_nobatch import Network
 from gymnasium.neural.set import Set
 from gymnasium.neural.reports.console import ConsoleReport
 from gymnasium.neural.states import TrainingState
 
 def proportional_learning_rate(state: TrainingState) -> float:
-    return .02
+    # return .02
+    return .1
 
-SIZE = 10
-x = np.random.random_integers(1, SIZE, SIZE)
+SIZE = 19
+# x = np.random.random_integers(1, SIZE, SIZE)
+x = np.arange(SIZE)
 x = np.array([[i] for i in x])
+
 train_set, test_set = Set(x, 2 * x).partition(0.9, 0.1)
-network = Network([Layer.generate(1, 1, activation=Identity)])
-network.train(train_set, 10, report=ConsoleReport(), learning_rate=proportional_learning_rate)
+
+network = Network([
+    Layer.generate(1, 1, activation=Identity)
+])
+
+network.train(train_set, 100,
+              report=ConsoleReport(),
+              learning_rate=proportional_learning_rate)
+
 print("Done training!")
 print()
 print("Test on input 0")
