@@ -1,0 +1,24 @@
+import dataclasses
+import typing
+import uuid
+
+
+@dataclasses.dataclass
+class State:
+    """The current state of the session"""
+
+    def __post_init__(self):
+        """After the state is initialized"""
+        self.id = uuid.uuid4()
+
+    def __hash__(self) -> int:
+        """
+        Returns
+        -------
+        int
+        """
+        return hash(self.id)
+
+
+StateType = typing.TypeVar("StateType", bound=State)
+
