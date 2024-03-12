@@ -14,7 +14,11 @@ from gymnasium.neural.neuron import Neuron
 
 
 @dataclasses.dataclass
+<<<<<<< HEAD
 Layer:
+=======
+class Layer:
+>>>>>>> main
     """A layer of neurons in a neural network"""
 
     neurons: typing.List[Neuron]
@@ -71,11 +75,17 @@ Layer:
         # output2_diff == np.dot(output3 - expected, layer3.weights.T) * relu_prime(output2)
         # return np.dot(diff, last_weights.T) * [neuron.activation.derivative(output) for neuron in self.neurons]
         # return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
+<<<<<<< HEAD
         # print("shape", output.shape)
         # print("derivative", self.neurons[0].activation.derivative(output).shape)
 
         return np.matmul(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
         # return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
+=======
+        print("shape", output.shape)
+        print("derivative", self.neurons[0].activation.derivative(output).shape)
+        return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
+>>>>>>> main
 
     @staticmethod
     def generate(
