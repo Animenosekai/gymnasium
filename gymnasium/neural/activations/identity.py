@@ -1,8 +1,6 @@
-import numpy as np
-from gymnasium.neural.activation import Activation, vectorized
+from gymnasium.differentiable import Differentiable
 
-
-class Identity(Activation):
+class Identity(Differentiable):
     """
     An identity activation function
     - f(x) = x
@@ -10,7 +8,7 @@ class Identity(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         """
         Parameters
         ----------
@@ -22,22 +20,8 @@ class Identity(Activation):
         np.ndarray
         """
         return x
-
-    @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
-        """
-        Parameters
-        ----------
-        cls
-        x: np.ndarray
-
-        Returns
-        -------
-        float
-        np.ndarray
-        """
-        return 1.0
+    
+    compute_vector = classmethod(compute)
 
 
 Linear = Identity

@@ -1,7 +1,7 @@
 import numpy as np
 from gymnasium.neural.activations import Identity, Sigmoid
 from gymnasium.neural.layer import Layer
-from gymnasium.neural.network_nobatch import Network
+from gymnasium.neural.network import Network
 from gymnasium.neural.set import Set
 from gymnasium.neural.reports.console import ConsoleReport
 from gymnasium.neural.states import TrainingState

@@ -1,8 +1,8 @@
 import math
 import numpy as np
-from gymnasium.neural.activation import Activation
+from gymnasium.differentiable import Differentiable
 
-class GELU(Activation):
+class GELU(Differentiable):
     """
     A Gaussian error linear unit activation function
     - f(x) = 0.5 * x * (1 + erf(x / sqrt(2)))
@@ -10,11 +10,11 @@ class GELU(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         return 0.5 * x * (1 + math.erf(x / np.sqrt(2)))
 
     @classmethod
-    def derivative(cls, x: np.ndarray) -> np.ndarray:
+    def differentiate(cls, x):
         return 0.5 * (
             1
             + math.erf(x / np.sqrt(2))

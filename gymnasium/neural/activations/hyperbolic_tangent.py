@@ -1,8 +1,8 @@
 import numpy as np
-from gymnasium.neural.activation import Activation
+from gymnasium.differentiable import Differentiable
 
 
-class HyperbolicTangent(Activation):
+class HyperbolicTangent(Differentiable):
     """
     A hyperbolic tangent activation function
     - f(x) = tanh(x)
@@ -10,7 +10,7 @@ class HyperbolicTangent(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         """
         Parameters
         ----------
@@ -18,9 +18,11 @@ class HyperbolicTangent(Activation):
         x
         """
         return np.tanh(x)
+    
+    compute_vector = classmethod(compute)
 
     @classmethod
-    def derivative(cls, x: np.ndarray) -> np.ndarray:
+    def differentiate(cls, x):
         """
         Parameters
         ----------
@@ -28,6 +30,8 @@ class HyperbolicTangent(Activation):
         x
         """
         return 1 - np.power(cls.activate(x), 2)
+    
+    differentiate_vector = classmethod(differentiate)
 
 
 TanH = HyperbolicTangent
@@ -35,7 +39,7 @@ Tanh = HyperbolicTangent
 tanh = HyperbolicTangent
 
 
-class TanhExp(Activation):
+class TanhExp(Differentiable):
     """
     A tanh exponential activation function
     - f(x) = tanh(e^x)
@@ -43,12 +47,16 @@ class TanhExp(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         return np.tanh(np.exp(x))
+    
+    compute_vector = classmethod(compute)
 
     @classmethod
-    def derivative(cls, x: np.ndarray) -> np.ndarray:
+    def differentiate(cls, x):
         return np.power(1 / np.cosh(np.exp(x)), 2) * np.exp(x)
+    
+    differentiate_vector = classmethod(differentiate)
 
 TanhExponential = TanhExp
 TanhE = TanhExp

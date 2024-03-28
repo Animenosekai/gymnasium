@@ -8,39 +8,42 @@ output of the activation function is the output of the neuron.
 """
 import dataclasses
 
-import numpy as np
-from gymnasium.neural.activations import ActivationFunction, Sigmoid
+from gymnasium import np
+from gymnasium import typed as t
+from gymnasium.neural.activations import ActivationFunction, Identity
 
 
 @dataclasses.dataclass
 class Neuron:
     """A neuron in a neural network"""
 
-    weights: np.ndarray
+    weights: t.Array1D
     "The weights of the neuron. These are a bunch of parameters to be tweaked by the neural network gradually to fit to the learnt inputs."
-    bias: float
+    bias: t.Number
     "The bias of the neuron. This is another parameter to be tweaked by the neural network."
-    activation: ActivationFunction = Sigmoid
+    activation: ActivationFunction = Identity
     "The activation function of the neuron. This changes the output of the neuron."
 
-    def forward(self, inputs: np.ndarray) -> np.ndarray:
+    def forward(self, inputs: t.Vector) -> t.Scalar:
         """
         Compute the output of the neuron.
 
         Parameters
         ----------
-        inputs: np.ndarray
+        inputs: np.ndarray | t.Vector
             The input to the neuron.
 
         Returns
         -------
+        t.Scalar
         float
             The output of the neuron.
         """
-        #                                            Applying the weights and  Adding the
-        #                      Activate            flattening to single value        bias
-        #                      vvvvvvvv             vvvvvvvvvvvvvvvvvvvvvvvvv   vvvvvvvvv
-        return self.activation.activate(np.array(np.dot(inputs, self.weights) + self.bias))
+        #            Applying the weights and  Adding the
+        #          flattening to single value        bias
+        #           vvvvvvvvvvvvvvvvvvvvvvvvv   vvvvvvvvv
+        result = np.dot(inputs, self.weights) + self.bias
+        return self.activation.compute(result)
 
     # This allows us to call the neuron like a function.
     # Example
@@ -49,29 +52,29 @@ class Neuron:
     # output = neuron(inputs)
     __call__ = forward
 
-    def update(self, weight_error: np.ndarray, bias_error: float, learning_rate: float):
+    def update(
+        self, weight_error: t.Array1D, bias_error: t.Number, learning_rate: t.Number
+    ):
         """
         Update the weights and bias of the neuron.
 
         Parameters
         ----------
-        weight_error: float
+        weight_error: float | t.Array1D
             The error for the weight.
-        bias_error: float
+        bias_error: float | t.Number
             The error for the bias.
-        learning_rate: float
+        learning_rate: float | t.Number
             The learning rate of the neuron.
         """
-        weight = self.weights[0]
-        bias = self.bias
-        self.weights -= learning_rate * weight_error
-        self.bias -= learning_rate * bias_error
-        new_weight = self.weights[0]
-        new_bias = self.bias
-        _ = True
+        # `weight_error` and `self.weights` should be of the same length
+        self.weights = self.weights - weight_error * learning_rate
+        self.bias -= bias_error * learning_rate
 
     @staticmethod
-    def generate(num_inputs: int, activation: ActivationFunction = Sigmoid) -> "Neuron":
+    def generate(
+        num_inputs: int, activation: ActivationFunction = Identity
+    ) -> "Neuron":
         """
         Generate a neuron.
 
@@ -89,6 +92,6 @@ class Neuron:
         """
         #              Generating a random weight       Generating a
         #                          for each input        random bias
-        #                       vvvvvvvvvvvvvvvvv            vvvvvvv 
+        #                       vvvvvvvvvvvvvvvvv            vvvvvvv
         return Neuron(np.random.randn(num_inputs), np.random.randn(), activation)
 

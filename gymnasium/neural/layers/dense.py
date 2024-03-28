@@ -74,11 +74,11 @@ class Dense(Layer):
         for neuron, error in zip(self.neurons, errors):
             neuron.update(inputs, error, learning_rate)
 
-    def error(self, output: np.ndarray, diff: np.ndarray):
-        # `output` is the output of the layer
-        # `diff` is the difference between the output and the expected output
-        return np.dot(diff, self.weights.T) * self.activation.derivative(output)
-        return np.array(np.dot(self.weights.T, diff) * neuron.activation.derivative(output) for neuron in self.neurons)
+    # def error(self, output: np.ndarray, diff: np.ndarray):
+    #     # `output` is the output of the layer
+    #     # `diff` is the difference between the output and the expected output
+    #     return np.dot(diff, self.weights.T) * self.activation.derivative(output)
+    #     return np.array(np.dot(self.weights.T, diff) * neuron.activation.derivative(output) for neuron in self.neurons)
 
     @staticmethod
     def generate(

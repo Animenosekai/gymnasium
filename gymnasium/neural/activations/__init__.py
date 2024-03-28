@@ -1,6 +1,5 @@
 """Activation functions for neural networks"""
-from gymnasium.neural.activation import Activation, ActivationFunction
-
+from gymnasium.differentiable import DifferentiableFunction as ActivationFunction
 from .arc_tangent import ArcTan, ArcTangent, Atan, atan
 from .bent_identity import BentIdentity
 from .binary_step import BinaryStep
@@ -24,7 +23,7 @@ from .soft_plus import Mish, ShiftedSoftPlus, SoftPlus
 from .soft_sign import SoftSign
 
 __all__ = [
-    "Activation",
+    "ActivationFunction",
     "ArcTan",
     "ArcTangent",
     "Atan",

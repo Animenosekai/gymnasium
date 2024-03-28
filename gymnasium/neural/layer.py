@@ -8,7 +8,8 @@ are the outputs of the layer.
 import dataclasses
 import typing
 
-import numpy as np
+from gymnasium import np
+from gymnasium import typed as t
 from gymnasium.neural.activations import ActivationFunction, Sigmoid
 from gymnasium.neural.neuron import Neuron
 
@@ -20,13 +21,13 @@ class Layer:
     neurons: typing.List[Neuron]
     "The neurons in the layer."
 
-    def forward(self, inputs: np.ndarray):
+    def forward(self, input: t.Vector) -> t.Vector:
         """
         Compute the output of the layer.
 
         Parameters
         ----------
-        inputs: np.ndarray
+        inputs: ForwardRef('t.Vector') | ForwardRef('t.VectorArray') | np.ndarray
             The input to the layer. Each input is a vector of different features.
 
         Returns
@@ -36,12 +37,8 @@ class Layer:
         """
         # Compute the output of each neuron
         # This returns what the current neurons think the output should be
-        if inputs.ndim >= 2:
-            return np.array(
-                [[neuron.forward(input) for neuron in self.neurons] for input in inputs]
-            )
-        # `inputs` is only a single element
-        return np.array([neuron.forward(inputs) for neuron in self.neurons])
+        # For each vector in the array, compute the `forward` function
+        return np.array([neuron.forward(input) for neuron in self])
 
     # This allows us to call the layer like a function.
     # Example
@@ -51,7 +48,7 @@ class Layer:
     __call__ = forward
 
     def update(
-        self, weight_errors: np.ndarray, bias_errors: np.ndarray, learning_rate: float
+        self, weight_errors: t.Array2D, bias_errors: t.Array1D, learning_rate: t.Number
     ):
         """
         Update the weights and biases of the layer.
@@ -59,39 +56,39 @@ class Layer:
 
         Parameters
         ----------
-        weight_errors: np.ndarray | np.ndarray[np.ndarray]
+        weight_errors: np.ndarray | np.ndarray[np.ndarray] | t.Array2D
             The errors for the weights.
             One array for each neuron.
-        bias_errors: np.ndarray
+        bias_errors: np.ndarray | t.Array1D
             The errors of the layer.
             One value for each neuron.
-        learning_rate: float
+        learning_rate: float | t.Number
             The learning rate of the layer.
         """
         # Update each neuron with its error
-        for neuron, weight_error, bias_error in zip(
-            self.neurons, np.atleast_1d(weight_errors), np.atleast_1d(bias_errors)
-        ):
+        for neuron, weight_error, bias_error in zip(self, weight_errors, bias_errors):
+            weight_error: t.Array1D
+            bias_error: t.Scalar
             neuron.update(weight_error, bias_error, learning_rate)
 
-    def error(self, diff: np.ndarray, last_weights: np.ndarray, output: np.ndarray):
-        """
-        Compute the error for the previous layer
+    # def error(self, diff: np.ndarray, last_weights: np.ndarray, output: np.ndarray):
+    #     """
+    #     Compute the error for the previous layer
 
-        Parameters
-        ----------
-        diff: np.ndarray
-        last_weights: np.ndarray
-        output: np.ndarray
-        """
-        # output2_diff == np.dot(output3 - expected, layer3.weights.T) * relu_prime(output2)
-        # return np.dot(diff, last_weights.T) * [neuron.activation.derivative(output) for neuron in self.neurons]
-        # return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
-        print("shape", output.shape)
-        print("derivative", self.neurons[0].activation.derivative(output).shape)
-        return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(
-            output
-        )
+    #     Parameters
+    #     ----------
+    #     diff: np.ndarray
+    #     last_weights: np.ndarray
+    #     output: np.ndarray
+    #     """
+    #     # output2_diff == np.dot(output3 - expected, layer3.weights.T) * relu_prime(output2)
+    #     # return np.dot(diff, last_weights.T) * [neuron.activation.derivative(output) for neuron in self.neurons]
+    #     # return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(output)
+    #     # print("shape", output.shape)
+    #     # print("derivative", self.neurons[0].activation.derivative(output).shape)
+    #     return np.dot(diff, last_weights.T) * self.neurons[0].activation.derivative(
+    #         output
+    #     )
 
     @staticmethod
     def generate(
@@ -124,56 +121,62 @@ class Layer:
         )
 
     @property
-    def weights(self):
+    def weights(self) -> t.Array2D:
         """
         Get the weights of the layer.
 
         Returns
         -------
+        t.Array2D
         np.ndarray
             The weights of the layer.
         """
         # Get the weights of each neuron
-        return np.array([neuron.weights for neuron in self.neurons])
+        return np.array([neuron.weights for neuron in self])
 
     @property
-    def biases(self):
+    def biases(self) -> t.Array1D:
         """
         Get the biases of the layer.
 
         Returns
         -------
+        t.Array1D
         np.ndarray
             The biases of the layer.
         """
         # Get the biases of each neuron
-        return np.array([neuron.bias for neuron in self.neurons])
+        return np.array([neuron.bias for neuron in self])
 
     @weights.setter
-    def weights(self, weights: np.ndarray):
+    def weights(self, weights: t.Array2D):
         """
         Set the weights of the layer.
 
         Parameters
         ----------
-        weights: np.ndarray
+        weights: np.ndarray | t.Array2D
             The weights of the layer.
         """
         # Update each neuron's weights
-        for neuron, weights in zip(self.neurons, weights):
+        for neuron, weights in zip(self, weights):
             neuron.weights = weights
 
     @biases.setter
-    def biases(self, biases: np.ndarray):
+    def biases(self, biases: t.Array1D):
         """
         Set the biases of the layer.
 
         Parameters
         ----------
-        biases: np.ndarray
+        biases: np.ndarray | t.Array1D
             The biases of the layer.
         """
         # Update each neuron's bias
-        for neuron, bias in zip(self.neurons, biases):
+        for neuron, bias in zip(self, biases):
             neuron.bias = bias
+
+    def __iter__(self):
+        """An iterator over neurons"""
+        return iter(self.neurons)
 

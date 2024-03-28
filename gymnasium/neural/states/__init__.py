@@ -1,4 +1,4 @@
-from gymnasium.neural.state import State, StateType
+from gymnasium.state import State, StateType
 
 from .prediction import PredictionState
 from .testing import TestingState

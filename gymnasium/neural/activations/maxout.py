@@ -1,7 +1,7 @@
 import numpy as np
-from gymnasium.neural.activation import Activation
+from gymnasium.differentiable import Differentiable
 
-class MaxOut(Activation):
+class MaxOut(Differentiable):
     """
     A maxout activation function
     - f(x) = max(x)
@@ -9,12 +9,16 @@ class MaxOut(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         return np.max(x, axis=1)
+    
+    compute_vector = classmethod(compute)
 
     @classmethod
-    def derivative(cls, x: np.ndarray) -> np.ndarray:
+    def differentiate(cls, x):
         vector = np.vectorize(lambda el: 1 if el == max(x) else 0)
         return vector(x)
+    
+    differentiate_vector = classmethod(differentiate)
 
 Maxout = MaxOut

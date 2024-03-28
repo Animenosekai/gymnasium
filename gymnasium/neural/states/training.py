@@ -1,28 +1,21 @@
 import dataclasses
 import typing
-from typing import Any
 
-import numpy as np
+from gymnasium import typed as t
 from gymnasium.neural.set import Set
-from gymnasium.neural.state import State, StateType
-
-T = typing.TypeVar("T")
-AdaptiveParameter = typing.Union[T, typing.Callable[["TrainingState"], T]]
-CallableParameter = typing.Optional[typing.Callable[["TrainingState"], T]]
-
+from gymnasium.state import State
 
 @dataclasses.dataclass
 class Hyper:
     """The hyperparameters for the training session"""
 
     # Definition
-    batch_size: CallableParameter[int] = None
-    epochs: CallableParameter[int] = None
-    learning_rate: CallableParameter[float] = None
+    batch_size: typing.Optional[t.CallableParameter["TrainingState", int]] = None
+    epochs: typing.Optional[t.CallableParameter["TrainingState", int]] = None
+    learning_rate: typing.Optional[t.CallableParameter["TrainingState", float]] = None
 
 
-
-def constant(value: T):
+def constant(value: t.T):
     """
     A constant function.
 
@@ -35,13 +28,13 @@ def constant(value: T):
     AdaptiveParameter
     """
 
-    def constant_parameter(state: TrainingState) -> T:
+    def constant_parameter(state: TrainingState) -> t.T:
         """
         The constant function
 
         Parameters
         ----------
-        state: S | StateType
+        state: S | StateType | TrainingState
 
         Returns
         -------
@@ -55,6 +48,7 @@ def constant(value: T):
 @dataclasses.dataclass
 class HyperProxy:
     """The hyperparameters for the training session"""
+
     state: "TrainingState"
 
     @property
@@ -69,8 +63,13 @@ class HyperProxy:
         if not self.state._hyper.batch_size:
             return 0
         return self.state._hyper.batch_size(self.state)
-    
+
     def set_batch_size(self, value) -> None:
+        """
+        Parameters
+        ----------
+        value
+        """
         if not callable(value):
             self.state._hyper.batch_size = constant(value)
         else:
@@ -90,6 +89,11 @@ class HyperProxy:
         return self.state._hyper.epochs(self.state)
 
     def set_epochs(self, value) -> None:
+        """
+        Parameters
+        ----------
+        value
+        """
         if not callable(value):
             self.state._hyper.epochs = constant(value)
         else:
@@ -109,10 +113,16 @@ class HyperProxy:
         return self.state._hyper.learning_rate(self.state)
 
     def set_learning_rate(self, value) -> None:
+        """
+        Parameters
+        ----------
+        value
+        """
         if not callable(value):
             self.state._hyper.learning_rate = constant(value)
         else:
             self.state._hyper.learning_rate = value
+
 
 @dataclasses.dataclass
 class TrainingSets:
@@ -139,6 +149,7 @@ class TrainingState(State):
 
         Returns
         -------
+        HyperProxy
         TrainingHyper
         """
         return HyperProxy(self)

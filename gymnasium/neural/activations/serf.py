@@ -1,10 +1,10 @@
 import math
 
-import numpy as np
-from gymnasium.neural.activation import Activation, vectorized
+from gymnasium import np
+from gymnasium.differentiable import Differentiable
 
 
-class Serf(Activation):
+class Serf(Differentiable):
     """
     A serf activation function
     - f(x) = x * erf(x)
@@ -12,8 +12,7 @@ class Serf(Activation):
     """
 
     @classmethod
-    
-    def activate(self, x: float) -> float:
+    def activate(self, x):
         """
         Parameters
         ----------
@@ -23,8 +22,7 @@ class Serf(Activation):
         return x * math.erf(x)
 
     @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def derivative(self, x):
         """
         Parameters
         ----------

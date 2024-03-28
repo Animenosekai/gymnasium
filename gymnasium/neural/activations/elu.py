@@ -1,8 +1,8 @@
-import numpy as np
-from gymnasium.neural.activation import Activation, vectorized
+from gymnasium.differentiable import Differentiable
+from gymnasium import np
 
 
-class ELU(Activation):
+class ELU(Differentiable):
     """
     An exponential linear unit activation function
     - f(x) = alpha * (e^x - 1) if x < 0 else x
@@ -20,8 +20,7 @@ class ELU(Activation):
 
     # Check note at `binary_step.py` regarding `vectorized`
 
-    @vectorized
-    def activate(self, x) -> float:
+    def compute(self, x):
         """
         Parameters
         ----------
@@ -34,8 +33,7 @@ class ELU(Activation):
         """
         return self.alpha * (np.exp(x) - 1) if x < 0 else x
 
-    @vectorized
-    def derivative(self, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
@@ -49,7 +47,7 @@ ExponentialLU = ELU
 ExponentialLinearUnit = ELU
 
 
-class SELU(Activation):
+class SELU(Differentiable):
     """
     A scaled exponential linear unit activation function
     - f(x) = beta * (alpha * (e^x - 1) if x < 0 else x)
@@ -67,7 +65,7 @@ class SELU(Activation):
         self.beta = beta
         super().__init__()
 
-    def activate(self, x):
+    def compute(self, x):
         """
         Parameters
         ----------
@@ -76,7 +74,7 @@ class SELU(Activation):
         """
         return self.beta * (self.alpha * (np.exp(x) - 1) if x < 0 else x)
 
-    def derivative(self, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------

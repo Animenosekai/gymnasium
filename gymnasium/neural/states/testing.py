@@ -1,6 +1,6 @@
 import dataclasses
 
-from gymnasium.neural.state import State
+from gymnasium.state import State
 
 
 @dataclasses.dataclass

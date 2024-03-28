@@ -5,15 +5,15 @@ This module contains the Set class which is used to store data for training and 
 import dataclasses
 import typing
 
-import numpy as np
-import numpy.typing as npt
+from gymnasium import np
+from gymnasium import typed as t
 
 
 @dataclasses.dataclass
 class Set:
-    inputs: npt.NDArray[np.number]
+    inputs: t.VectorArray
     "The inputting data"
-    expected: npt.NDArray[np.number]
+    expected: t.VectorArray
     "The expected data"
 
     def __post_init__(self):
@@ -35,16 +35,14 @@ class Set:
         ------
         ValueError
         """
-        if not isinstance(self.inputs, np.ndarray):
-            self.inputs = np.array(self.inputs)
-        if not isinstance(self.expected, np.ndarray):
-            self.expected = np.array(self.expected)
+        self.inputs = np.atleast_2d(self.inputs)
+        self.expected = np.atleast_2d(self.expected)
         if self.inputs.shape[0] != self.expected.shape[0]:
             raise ValueError(
                 "The number of inputs must equal the number of expected values."
             )
 
-    def reorder(self, permutation: np.ndarray):
+    def reorder(self, permutation: t.Array1D):
         """
         Reorder the data
 

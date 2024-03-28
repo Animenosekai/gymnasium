@@ -1,8 +1,9 @@
-import numpy as np
-from gymnasium.neural.activation import Activation, vectorized
+from gymnasium import np
+
+from gymnasium.differentiable import Differentiable
 
 
-class ReLU(Activation):
+class ReLU(Differentiable):
     """
     A rectified linear unit activation function
     - f(x) = max(0, x)
@@ -10,7 +11,11 @@ class ReLU(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
+        return max(0, x)
+
+    @classmethod
+    def compute_vector(cls, x):
         """
         Parameters
         ----------
@@ -25,8 +30,7 @@ class ReLU(Activation):
         return x
 
     @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def differentiate(self, x):
         """
         Parameters
         ----------
@@ -43,7 +47,7 @@ class ReLU(Activation):
 RectifiedLinearUnit = ReLU
 
 
-class LeakyReLU(Activation):
+class LeakyReLU(Differentiable):
     """
     A leaky rectified linear unit activation function
     - f(x) = max(0.01 * x, x)
@@ -51,8 +55,7 @@ class LeakyReLU(Activation):
     """
 
     @classmethod
-    @vectorized
-    def activate(self, x: float) -> float:
+    def compute(self, x):
         """
         Parameters
         ----------
@@ -66,8 +69,7 @@ class LeakyReLU(Activation):
         return max(0.01 * x, x)
 
     @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def differentiate(self, x):
         """
         Parameters
         ----------
@@ -84,7 +86,7 @@ class LeakyReLU(Activation):
 LeakyRectifiedLinearUnit = LeakyReLU
 
 
-class ParametricReLU(Activation):
+class ParametricReLU(Differentiable):
     """
     A parametric rectified linear unit activation function
     - f(x) = max(alpha * x, x)
@@ -100,8 +102,7 @@ class ParametricReLU(Activation):
         self.alpha = alpha
         super().__init__()
 
-    @vectorized
-    def activate(self, x: float) -> float:
+    def compute(self, x):
         """
         Parameters
         ----------
@@ -110,8 +111,7 @@ class ParametricReLU(Activation):
         """
         return max(self.alpha * x, x)
 
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def differentiate(self, x):
         """
         Parameters
         ----------
@@ -125,7 +125,7 @@ ParametricRectifiedLinearUnit = ParametricReLU
 PReLU = ParametricReLU
 
 
-class ReLU6(Activation):
+class ReLU6(Differentiable):
     """
     A rectified linear unit 6 activation function
     - f(x) = min(6, max(0, x))
@@ -133,13 +133,12 @@ class ReLU6(Activation):
     """
 
     @classmethod
-    @vectorized
-    def activate(self, x: float) -> float:
+    def compute(self, x):
         """
         Parameters
         ----------
         cls
-        x: float
+        x
 
         Returns
         -------
@@ -148,8 +147,7 @@ class ReLU6(Activation):
         return min(6, max(0, x))
 
     @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def differentiate(self, x):
         """
         Parameters
         ----------
@@ -166,7 +164,7 @@ class ReLU6(Activation):
 RectifiedLinearUnit6 = ReLU6
 
 
-class HardSwish(Activation):
+class HardSwish(Differentiable):
     """
     A hard swish activation function
     - f(x) = x * ReLU6(x + 3) / 6
@@ -174,8 +172,7 @@ class HardSwish(Activation):
     """
 
     @classmethod
-    @vectorized
-    def activate(self, x: float) -> float:
+    def compute(self, x):
         """
         Parameters
         ----------
@@ -189,8 +186,7 @@ class HardSwish(Activation):
         return x * (min(6, max(0, x))) / 6
 
     @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def differentiate(self, x):
         """
         Parameters
         ----------
@@ -204,7 +200,7 @@ class HardSwish(Activation):
         return 1 / 6 * (x + 3) * (1 if -3 < x < 3 else 0)
 
 
-class SquaredReLU(Activation):
+class SquaredReLU(Differentiable):
     """
     A squared rectified linear unit activation function
     - f(x) = ReLU(x)^2
@@ -212,7 +208,7 @@ class SquaredReLU(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         """
         Parameters
         ----------
@@ -223,11 +219,14 @@ class SquaredReLU(Activation):
         -------
         np.ndarray
         """
-        return np.power(ReLU.activate(x), 2)
+        return np.power(ReLU.compute(x), 2)
+    
+    @classmethod
+    def compute_vector(cls, x):
+        return np.power(ReLU.compute_vector(x), 2)
 
     @classmethod
-    @vectorized
-    def derivative(self, x: float) -> float:
+    def differentiate(self, x):
         """
         Parameters
         ----------

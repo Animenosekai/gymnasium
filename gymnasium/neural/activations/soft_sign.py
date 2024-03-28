@@ -1,8 +1,8 @@
 import numpy as np
-from gymnasium.neural.activation import Activation
+from gymnasium.differentiable import Differentiable
 
 
-class SoftSign(Activation):
+class SoftSign(Differentiable):
     """
     A soft sign activation function
     - f(x) = x / (1 + |x|)
@@ -10,7 +10,7 @@ class SoftSign(Activation):
     """
 
     @classmethod
-    def activate(cls, x: np.ndarray) -> np.ndarray:
+    def compute(cls, x):
         """
         Parameters
         ----------
@@ -18,9 +18,11 @@ class SoftSign(Activation):
         x
         """
         return x / (1 + np.abs(x))
+    
+    compute_vector = classmethod(compute)
 
     @classmethod
-    def derivative(cls, x: np.ndarray) -> np.ndarray:
+    def differentiate(cls, x):
         """
         Parameters
         ----------
@@ -29,3 +31,4 @@ class SoftSign(Activation):
         """
         return 1 / np.power(1 + np.abs(x), 2)
 
+    differentiate_vector = classmethod(differentiate)
