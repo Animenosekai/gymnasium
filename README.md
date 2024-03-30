@@ -22,7 +22,5 @@
 - <https://www.asimovinstitute.org/author/fjodorvanveen/>
 - <https://towardsdatascience.com/math-neural-network-from-scratch-in-python-d6da9f29ce65>
 - <https://github.com/omaraflak/Medium-Python-Neural-Network/tree/master>
-<<<<<<< HEAD
 - <https://praedictia.com/page/la-reconnaissance-dimages/lhistoire-de-la-reconnaissance-dimages.html>
-=======
->>>>>>> main
+- <https://arxiv.org/pdf/1412.6980.pdf>
