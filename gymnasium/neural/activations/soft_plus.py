@@ -1,6 +1,5 @@
 import numpy as np
 from gymnasium.differentiable import Differentiable
-from gymnasium.typed import Vector
 
 
 class SoftPlus(Differentiable):
@@ -61,7 +60,7 @@ class Mish(Differentiable):
             1 / np.cosh(SoftPlus.compute_vector(x)), 2
         ) * 1 / (1 + np.exp(x))
 
-
+LOG_2 = np.log(2)
 class ShiftedSoftPlus(Differentiable):
     """
     A shifted soft plus activation function
@@ -71,11 +70,11 @@ class ShiftedSoftPlus(Differentiable):
 
     @classmethod
     def compute(cls, x):
-        return SoftPlus.compute(x) - np.log(2)
+        return SoftPlus.compute(x) - LOG_2
     
     @classmethod
     def compute_vector(cls, x):
-        return SoftPlus.compute_vector(x) - np.log(2)
+        return SoftPlus.compute_vector(x) - LOG_2
 
     @classmethod
     def differentiate(cls, x):

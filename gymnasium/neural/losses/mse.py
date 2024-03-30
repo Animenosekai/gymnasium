@@ -2,7 +2,7 @@ from gymnasium import np
 from gymnasium.neural.loss import Loss
 
 
-class MSE(Loss):
+class MeanSquareLoss(Loss):
     @classmethod
     def compute(cls, predicted, expected):
         """
@@ -26,5 +26,4 @@ class MSE(Loss):
         return 2 * (predicted - expected) / expected.size
 
 
-MeanSquaredError = MSE
-
+MSE = MeanSquareLoss

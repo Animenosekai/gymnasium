@@ -17,6 +17,7 @@ Scalar = Number
 # Arrays
 # Note: mypy doesn't like using chained assignements
 Vector = npt.NDArray[numpy.number]
+Tensor = Vector
 ScalarArray = Vector
 Array1D = Vector
 VectorArray = npt.NDArray[numpy.number]
@@ -25,3 +26,5 @@ VectorArrayArray = npt.NDArray[numpy.number]
 Array3D = VectorArrayArray
 ArrayND = npt.NDArray[numpy.number]
 
+# Constants
+EPSILON = 1e-256

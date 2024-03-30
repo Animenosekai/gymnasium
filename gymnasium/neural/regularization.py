@@ -5,12 +5,13 @@ From https://towardsdatascience.com/over-fitting-and-regularization-64d16100f45c
 > intercept so that model generalizes the data and won't overfit.
 """
 import typing
+import abc
 
-from gymnasium.neural.layer import Layer
+from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.states import TrainingState
 
 
-class Regularization:
+class Regularization(abc.ABC):
     """
     A loss regularization method
 
@@ -20,7 +21,8 @@ class Regularization:
     """
 
     @classmethod
-    def factor(cls, state: TrainingState):
+    @abc.abstractmethod
+    def factor(cls, state: TrainingState) -> float:
         """
         Parameters
         ----------
@@ -34,7 +36,8 @@ class Regularization:
         raise NotImplementedError
 
     @classmethod
-    def bias(cls, state: TrainingState, layer: Layer):
+    @abc.abstractmethod
+    def bias(cls, state: TrainingState, layer: WeightedLayer) -> float:
         """
         Parameters
         ----------

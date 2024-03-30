@@ -58,7 +58,7 @@ class Differentiable:
     __call__ = classmethod(compute)
 
     @classmethod
-    def differentiate(cls, x: t.Vector) -> t.Vector:
+    def differentiate(cls, x: t.Scalar) -> t.Scalar:
         """
         Computes the derivative of the activation function for a given input.
 

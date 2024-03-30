@@ -5,7 +5,7 @@ From https://towardsdatascience.com/l1-and-l2-regularization-methods-ce25e7fc831
 > to the loss function.
 """
 import numpy as np
-from gymnasium.neural.layer import Layer
+from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.regularization import Regularization
 from gymnasium.neural.states import TrainingState
 
@@ -24,6 +24,7 @@ class L1(Regularization):
         super().__init__()
         self.l1_lambda = l1_lambda
 
+    @classmethod
     def factor(self, state: TrainingState):
         """
         Parameters
@@ -33,7 +34,8 @@ class L1(Regularization):
         """
         return self.l1_lambda
 
-    def bias(self, state: TrainingState, layer: Layer):
+    @classmethod
+    def bias(self, state: TrainingState, layer: WeightedLayer):
         """
         Parameters
         ----------

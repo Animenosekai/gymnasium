@@ -1,4 +1,4 @@
-from gymnasium.neural.layer import Layer
+from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.regularization import Regularization
 from gymnasium.neural.states import TrainingState
 
@@ -14,7 +14,7 @@ class Disabled(Regularization):
         return 0
 
     @classmethod
-    def bias(cls, state: TrainingState, layer: Layer):
+    def bias(cls, state: TrainingState, layer: WeightedLayer):
         """
         Parameters
         ----------

@@ -3,7 +3,7 @@ From https://towardsdatascience.com/l1-and-l2-regularization-methods-ce25e7fc831
 > Ridge regression adds “squared magnitude” of coefficient as penalty term to the loss function.
 """
 import numpy as np
-from gymnasium.neural.layer import Layer
+from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.regularization import Regularization
 from gymnasium.neural.states import TrainingState
 
@@ -23,6 +23,7 @@ class L2(Regularization):
         super().__init__()
         self.l2_lambda = l2_lambda
 
+    @classmethod
     def factor(self, state: TrainingState):
         """
         Parameters
@@ -32,7 +33,8 @@ class L2(Regularization):
         """
         return self.l2_lambda
 
-    def bias(self, state: TrainingState, layer: Layer):
+    @classmethod
+    def bias(self, state: TrainingState, layer: WeightedLayer):
         """
         Parameters
         ----------
