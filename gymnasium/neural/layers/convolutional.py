@@ -1,7 +1,7 @@
 import dataclasses
 import typing
 
-import numpy as np
+from gymnasium import np
 from gymnasium import typed as t
 from gymnasium.neural.activations import ActivationFunction, Identity
 from gymnasium.neural.layer import Cache, WeightedLayer

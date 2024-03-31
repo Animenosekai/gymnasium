@@ -1,5 +1,6 @@
-import numpy as np
+from gymnasium import np
 from gymnasium.differentiable import Differentiable
+
 
 class RadialBasis(Differentiable):
     """
@@ -10,12 +11,20 @@ class RadialBasis(Differentiable):
 
     @classmethod
     def compute(cls, x):
+        """
+        Parameters
+        ----------
+        cls
+        x
+        """
         return np.exp(-np.power(x, 2))
-    
-    compute_vector = classmethod(compute)
 
     @classmethod
     def differentiate(cls, x):
+        """
+        Parameters
+        ----------
+        cls
+        x
+        """
         return -2 * x * np.exp(-np.power(x, 2))
-
-    differentiate_vector = classmethod(differentiate)

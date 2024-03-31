@@ -29,9 +29,6 @@ class ArcTangent(Differentiable):
         """
         return 1 / (np.power(x, 2) + 1)
 
-    compute_vector = classmethod(compute)
-    differentiate_vector = classmethod(differentiate)
-
 
 ArcTan = ArcTangent
 Atan = ArcTangent

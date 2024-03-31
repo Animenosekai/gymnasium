@@ -1,6 +1,5 @@
 from gymnasium import np
 from gymnasium.differentiable import Differentiable
-from gymnasium.typed import Vector
 
 
 class Sigmoid(Differentiable):
@@ -31,19 +30,6 @@ class Sigmoid(Differentiable):
         val = cls.compute(x)
         return val * (1 - val)
 
-    compute_vector = classmethod(compute)
-
-    @classmethod
-    def differentiate_vector(cls, x):
-        """
-        Parameters
-        ----------
-        cls
-        x
-        """
-        val = cls.compute_vector(x)
-        return val * (1 - val)
-
 
 Logistic = Sigmoid
 SoftStep = Sigmoid
@@ -67,16 +53,6 @@ class Swish(Differentiable):
         return x * Sigmoid.compute(x)
 
     @classmethod
-    def compute_vector(cls, x):
-        """
-        Parameters
-        ----------
-        cls
-        x
-        """
-        return x * Sigmoid.compute_vector(x)
-
-    @classmethod
     def differentiate(cls, x):
         """
         Parameters
@@ -85,16 +61,6 @@ class Swish(Differentiable):
         x
         """
         return Sigmoid.compute(x) + x * Sigmoid.differentiate(x)
-
-    @classmethod
-    def differentiate_vector(cls, x):
-        """
-        Parameters
-        ----------
-        cls
-        x
-        """
-        return Sigmoid.compute_vector(x) + x * Sigmoid.differentiate_vector(x)
 
 
 class SiLU(Differentiable):
@@ -115,16 +81,6 @@ class SiLU(Differentiable):
         return x * Sigmoid.compute(x)
 
     @classmethod
-    def compute_vector(cls, x):
-        """
-        Parameters
-        ----------
-        cls
-        x
-        """
-        return x * Sigmoid.compute_vector(x)
-
-    @classmethod
     def differentiate(cls, x):
         """
         Parameters
@@ -133,16 +89,6 @@ class SiLU(Differentiable):
         x
         """
         return Sigmoid.compute(x) + x * Sigmoid.differentiate(x)
-
-    @classmethod
-    def differentiate_vector(cls, x):
-        """
-        Parameters
-        ----------
-        cls
-        x
-        """
-        return Sigmoid.compute_vector(x) + x * Sigmoid.differentiate_vector(x)
 
 
 SigmoidLU = SiLU
@@ -163,7 +109,9 @@ class HardSigmoid(Differentiable):
         ----------
         x
         """
-        return min(1, max(0, x / 2 + 0.5))
+        y = x / 2 + 0.5
+        y = np.where(y < 0, 0, y)
+        return np.where(y > 1, 1, y)
 
     @classmethod
     def differentiate(self, x):
@@ -172,5 +120,5 @@ class HardSigmoid(Differentiable):
         ----------
         x
         """
-        return 0.5 if 0 < x < 1 else 0
+        return np.where(0 < x < 1, 0.5, 0)
 

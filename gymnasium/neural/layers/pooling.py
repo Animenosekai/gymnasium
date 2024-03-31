@@ -2,7 +2,7 @@
 import dataclasses
 import typing
 
-import numpy as np
+from gymnasium import np
 from gymnasium import typed as t
 from gymnasium.neural.layer import Cache, Layer
 from gymnasium.neural.optimizer import Optimizer

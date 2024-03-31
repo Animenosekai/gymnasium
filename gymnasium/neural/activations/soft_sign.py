@@ -1,4 +1,4 @@
-import numpy as np
+from gymnasium import np
 from gymnasium.differentiable import Differentiable
 
 
@@ -18,8 +18,6 @@ class SoftSign(Differentiable):
         x
         """
         return x / (1 + np.abs(x))
-    
-    compute_vector = classmethod(compute)
 
     @classmethod
     def differentiate(cls, x):
@@ -31,4 +29,3 @@ class SoftSign(Differentiable):
         """
         return 1 / np.power(1 + np.abs(x), 2)
 
-    differentiate_vector = classmethod(differentiate)

@@ -16,9 +16,6 @@ class ELU(Differentiable):
         alpha: float
         """
         self.alpha = alpha
-        super().__init__()
-
-    # Check note at `binary_step.py` regarding `vectorized`
 
     def compute(self, x):
         """
@@ -31,7 +28,7 @@ class ELU(Differentiable):
         -------
         float
         """
-        return self.alpha * (np.exp(x) - 1) if x < 0 else x
+        return np.where(x < 0, self.alpha * (np.exp(x) - 1), x)
 
     def differentiate(self, x):
         """
@@ -40,8 +37,7 @@ class ELU(Differentiable):
         x
         cls
         """
-        return self.alpha * (np.exp(x) - 1) + self.alpha if x < 0 else 1
-
+        return np.where(x < 0, self.alpha * (np.exp(x) - 1) + self.alpha, 1)
 
 ExponentialLU = ELU
 ExponentialLinearUnit = ELU
@@ -63,7 +59,6 @@ class SELU(Differentiable):
         """
         self.alpha = alpha
         self.beta = beta
-        super().__init__()
 
     def compute(self, x):
         """
@@ -72,7 +67,7 @@ class SELU(Differentiable):
         x
         cls
         """
-        return self.beta * (self.alpha * (np.exp(x) - 1) if x < 0 else x)
+        return np.where(x < 0, self.beta * self.alpha * (np.exp(x) - 1), self.beta * x)
 
     def differentiate(self, x):
         """
@@ -81,8 +76,7 @@ class SELU(Differentiable):
         x
         cls
         """
-        return self.beta * (self.alpha if x < 0 else 1)
-
+        return np.where(x < 0, self.beta * self.alpha, self.beta)
 
 ScaledExponentialLU = SELU
 ScaledExponentialLinearUnit = SELU

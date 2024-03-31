@@ -4,7 +4,7 @@ From https://towardsdatascience.com/l1-and-l2-regularization-methods-ce25e7fc831
 > adds “absolute value of magnitude” of coefficient as penalty term
 > to the loss function.
 """
-import numpy as np
+from gymnasium import np
 from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.regularization import Regularization
 from gymnasium.neural.states import TrainingState
@@ -40,7 +40,7 @@ class L1(Regularization):
         Parameters
         ----------
         state: TrainingState
-        layer: Layer
+        layer: Layer | WeightedLayer
         """
         return self.factor(state) * np.sum(np.absolute(layer.weights))
 

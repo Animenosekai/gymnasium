@@ -1,4 +1,4 @@
-import numpy as np
+from gymnasium import np
 from gymnasium.differentiable import Differentiable
 
 
@@ -19,8 +19,6 @@ class HyperbolicTangent(Differentiable):
         """
         return np.tanh(x)
     
-    compute_vector = classmethod(compute)
-
     @classmethod
     def differentiate(cls, x):
         """
@@ -30,8 +28,6 @@ class HyperbolicTangent(Differentiable):
         x
         """
         return 1 - np.power(cls.activate(x), 2)
-    
-    differentiate_vector = classmethod(differentiate)
 
 
 TanH = HyperbolicTangent
@@ -49,14 +45,10 @@ class TanhExp(Differentiable):
     @classmethod
     def compute(cls, x):
         return np.tanh(np.exp(x))
-    
-    compute_vector = classmethod(compute)
 
     @classmethod
     def differentiate(cls, x):
         return np.power(1 / np.cosh(np.exp(x)), 2) * np.exp(x)
-    
-    differentiate_vector = classmethod(differentiate)
 
 TanhExponential = TanhExp
 TanhE = TanhExp

@@ -1,75 +1,67 @@
 # mypy: disable-error-code="override"
+import abc
 
 from gymnasium import typed as t
 from gymnasium.differentiable import Differentiable
 
 
-class Loss(Differentiable):
-    """
-    A loss function
-
-    Raises
-    ------
-    NotImplementedError
-    """
+class Loss(Differentiable, abc.ABC):
+    """A loss function"""
 
     @classmethod
-    def compute(cls, predicted: t.Vector, expected: t.Vector) -> t.Scalar:
+    @abc.abstractmethod
+    def compute(cls, predicted: t.Tensor, expected: t.Tensor) -> t.Tensor:
         """
-        Computes the activation function for a given input.
+        Computes the loss.
 
         Parameters
         ----------
         cls
-        predicted: t.Vector
-        expected: t.Vector
-        x: t.Scalar
-            The input to the function.
+        predicted: t.Tensor
+        expected: t.Tensor
 
         Returns
         -------
-        t.Scalar
+        t.Tensor
             The output of the function.
-
-        Raises
-        ------
-        NotImplementedError
         """
-        raise NotImplementedError
+        pass
 
-    compute_vector = classmethod(compute)
     # This allows us to call the activation function like a function.
     # Example
     # -------
     # activation = Activation(...)
     # output = activation(inputs)
-    __call__ = classmethod(compute)
 
-    
-    @classmethod
-    def differentiate(cls, predicted: t.Vector, expected: t.Vector) -> t.Vector:
+    def compute(self, predicted: t.Tensor, expected: t.Tensor) -> t.Tensor:
         """
-        Computes the derivative of the activation function for a given input.
+        Parameters
+        ----------
+        predicted: t.Tensor
+        expected: t.Tensor
+
+        Returns
+        -------
+        t.Tensor
+        """
+        return self.compute(predicted=predicted, expected=expected)
+
+    @classmethod
+    @abc.abstractmethod
+    def differentiate(cls, predicted: t.Tensor, expected: t.Tensor) -> t.Tensor:
+        """
+        Computes the derivative of the loss.
 
         Parameters
         ----------
         cls
-        predicted: t.Vector
-        expected: t.Vector
-        x: np.ndarray | t.Vector
-            The input to the activation function.
+        predicted: t.Tensor
+        expected: t.Tensor
 
         Returns
         -------
-        t.Vector
-        np.ndarray
-            The derivative of the activation function.
-
-        Raises
-        ------
-        NotImplementedError
+        t.Tensor
+            The derivative of the loss.
         """
-        raise NotImplementedError
-
-    differentiate_vector = classmethod(differentiate)
+        pass
 

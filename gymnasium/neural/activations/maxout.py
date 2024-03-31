@@ -1,5 +1,6 @@
-import numpy as np
+from gymnasium import np
 from gymnasium.differentiable import Differentiable
+
 
 class MaxOut(Differentiable):
     """
@@ -10,15 +11,25 @@ class MaxOut(Differentiable):
 
     @classmethod
     def compute(cls, x):
+        """
+        Parameters
+        ----------
+        cls
+        x
+        """
         return np.max(x, axis=1)
-    
-    compute_vector = classmethod(compute)
 
     @classmethod
     def differentiate(cls, x):
-        vector = np.vectorize(lambda el: 1 if el == max(x) else 0)
-        return vector(x)
-    
-    differentiate_vector = classmethod(differentiate)
+        """
+        Parameters
+        ----------
+        cls
+        x
+        """
+        maximum = np.max(x, axis=1)
+        return np.where(x == maximum, 1, 0)
+
 
 Maxout = MaxOut
+

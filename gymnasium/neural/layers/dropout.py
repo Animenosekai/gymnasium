@@ -1,6 +1,6 @@
 import dataclasses
 
-import numpy as np
+from gymnasium import np
 from gymnasium import typed as t
 from gymnasium.neural.layer import Layer
 from gymnasium.neural.optimizer import Optimizer

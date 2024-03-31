@@ -1,6 +1,5 @@
-import math
-
 from gymnasium import np
+from gymnasium.neural.utils.erf import erf
 from gymnasium.differentiable import Differentiable
 
 
@@ -19,7 +18,7 @@ class Serf(Differentiable):
         cls
         x
         """
-        return x * math.erf(x)
+        return x * erf(x)
 
     @classmethod
     def derivative(self, x):
@@ -29,4 +28,4 @@ class Serf(Differentiable):
         cls
         x
         """
-        return math.erf(x) + x * np.exp(-np.power(x, 2)) * 2 / np.sqrt(np.pi)
+        return erf(x) + x * np.exp(-np.power(x, 2)) * 2 / np.sqrt(np.pi)

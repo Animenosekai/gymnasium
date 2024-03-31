@@ -1,99 +1,71 @@
 """Defines functions and their derivatives."""
+import abc
 import typing
 
-from gymnasium import np
 from gymnasium import typed as t
 
 
-class Differentiable:
-    """
-    A differentiable function
-
-    Raises
-    ------
-    NotImplementedError
-    """
+class Differentiable(abc.ABC):
+    """A differentiable function"""
 
     @classmethod
-    def compute(cls, x: t.Scalar) -> t.Scalar:
+    @abc.abstractmethod
+    def compute(cls, x: t.Tensor) -> t.Tensor:
         """
         Computes the activation function for a given input.
 
         Parameters
         ----------
         cls
-        x: t.Scalar
+        x: t.Scalar | t.Tensor
             The input to the function.
 
         Returns
         -------
+        t.Tensor
         t.Scalar
             The output of the function.
-
-        Raises
-        ------
-        NotImplementedError
         """
-        raise NotImplementedError
-
-    @classmethod
-    def compute_vector(cls, x: t.Vector) -> t.Vector:
-        """
-        Parameters
-        ----------
-        cls
-        x: t.Vector
-
-        Returns
-        -------
-        t.Vector
-        """
-        return np.array([cls.compute(el) for el in x])
+        pass
 
     # This allows us to call the activation function like a function.
     # Example
     # -------
     # activation = Activation(...)
     # output = activation(inputs)
-    __call__ = classmethod(compute)
+
+    def __call__(self, x: t.Tensor) -> t.Tensor:
+        """
+        Parameters
+        ----------
+        x: t.Tensor
+
+        Returns
+        -------
+        t.Tensor
+        """
+        return self.compute(x=x)
 
     @classmethod
-    def differentiate(cls, x: t.Scalar) -> t.Scalar:
+    @abc.abstractmethod
+    def differentiate(cls, x: t.Tensor) -> t.Tensor:
         """
         Computes the derivative of the activation function for a given input.
 
         Parameters
         ----------
         cls
-        x: np.ndarray | t.Vector
+        x: t.Tensor
             The input to the activation function.
 
         Returns
         -------
-        t.Vector
-        np.ndarray
+        t.Tensor
             The derivative of the activation function.
-
-        Raises
-        ------
-        NotImplementedError
         """
-        raise NotImplementedError
-
-    @classmethod
-    def differentiate_vector(cls, x: t.Vector) -> t.Vector:
-        """
-        Parameters
-        ----------
-        cls
-        x: t.Vector
-
-        Returns
-        -------
-        t.Vector
-        """
-        return np.array([cls.differentiate(el) for el in x])
+        pass
 
 
 DifferentiableFunction = typing.Union[Differentiable, typing.Type[Differentiable]]
 ActivationFunction = DifferentiableFunction
+

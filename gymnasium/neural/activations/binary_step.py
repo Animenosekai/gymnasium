@@ -1,4 +1,5 @@
 from gymnasium.differentiable import Differentiable
+from gymnasium import np
 
 class BinaryStep(Differentiable):
     """
@@ -9,7 +10,7 @@ class BinaryStep(Differentiable):
 
     @classmethod
     def compute(self, x):
-        return 1 if x >= 0 else 0
+        return np.where(x >= 0, 1, 0)
 
     @classmethod
     def differentiate(cls, x):

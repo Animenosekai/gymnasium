@@ -1,6 +1,7 @@
-import math
-import numpy as np
+from gymnasium import np
 from gymnasium.differentiable import Differentiable
+from gymnasium.neural.utils.erf import erf
+
 
 class GELU(Differentiable):
     """
@@ -11,15 +12,29 @@ class GELU(Differentiable):
 
     @classmethod
     def compute(cls, x):
-        return 0.5 * x * (1 + math.erf(x / np.sqrt(2)))
+        """
+        Parameters
+        ----------
+        cls
+        x
+        """
+        return 0.5 * x * (1 + erf(x / np.sqrt(2)))
 
     @classmethod
     def differentiate(cls, x):
+        """
+        Parameters
+        ----------
+        cls
+        x
+        """
         return 0.5 * (
             1
-            + math.erf(x / np.sqrt(2))
+            + erf(x / np.sqrt(2))
             + x * np.exp(-np.power(x, 2) / 2) / np.sqrt(2 * np.pi)
         )
 
+
 GaussianErrorLinearUnit = GELU
 GaussianErrorLU = GELU
+

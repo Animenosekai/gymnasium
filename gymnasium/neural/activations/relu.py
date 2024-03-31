@@ -12,20 +12,6 @@ class ReLU(Differentiable):
 
     @classmethod
     def compute(cls, x):
-        return max(0, x)
-
-    @classmethod
-    def compute_vector(cls, x):
-        """
-        Parameters
-        ----------
-        cls
-        x: np.ndarray
-
-        Returns
-        -------
-        np.ndarray
-        """
         x[x < 0] = 0
         return x
 
@@ -41,7 +27,7 @@ class ReLU(Differentiable):
         -------
         np.ndarray
         """
-        return 0 if x < 0 else 1
+        return np.where(x < 0, 0, 1)
 
 
 RectifiedLinearUnit = ReLU
@@ -66,7 +52,8 @@ class LeakyReLU(Differentiable):
         -------
         np.ndarray
         """
-        return max(0.01 * x, x)
+        x[x < 0.01 * x] = 0.01 * x
+        return x
 
     @classmethod
     def differentiate(self, x):
@@ -80,7 +67,7 @@ class LeakyReLU(Differentiable):
         -------
         np.ndarray
         """
-        return 0.01 if x < 0 else 1.0
+        np.where(x < 0, 0.01, 1)
 
 
 LeakyRectifiedLinearUnit = LeakyReLU
@@ -100,8 +87,8 @@ class ParametricReLU(Differentiable):
         alpha: float
         """
         self.alpha = alpha
-        super().__init__()
 
+    @classmethod
     def compute(self, x):
         """
         Parameters
@@ -109,7 +96,8 @@ class ParametricReLU(Differentiable):
         x
         cls
         """
-        return max(self.alpha * x, x)
+        x[x < self.alpha * x] = self.alpha * x
+        return x
 
     def differentiate(self, x):
         """
@@ -118,7 +106,7 @@ class ParametricReLU(Differentiable):
         x
         cls
         """
-        return self.alpha if x < 0 else 1
+        return np.where(x < 0, self.alpha, 1)
 
 
 ParametricRectifiedLinearUnit = ParametricReLU
@@ -144,7 +132,9 @@ class ReLU6(Differentiable):
         -------
         float
         """
-        return min(6, max(0, x))
+        x[x < 0] = 0
+        x[x > 6] = 6
+        return x
 
     @classmethod
     def differentiate(self, x):
@@ -158,11 +148,10 @@ class ReLU6(Differentiable):
         -------
         np.ndarray
         """
-        return 0 if x < 0 else 1 if x < 6 else 0
-
+        x[x < 0] = 0
+        return np.where(x < 6, 1, 0)
 
 RectifiedLinearUnit6 = ReLU6
-
 
 class HardSwish(Differentiable):
     """
@@ -183,7 +172,9 @@ class HardSwish(Differentiable):
         -------
         np.ndarray
         """
-        return x * (min(6, max(0, x))) / 6
+        y = np.where(x < 0, 0, x)
+        y[y > 6] = 6
+        return x * y / 6
 
     @classmethod
     def differentiate(self, x):
@@ -197,7 +188,9 @@ class HardSwish(Differentiable):
         -------
         np.ndarray
         """
-        return 1 / 6 * (x + 3) * (1 if -3 < x < 3 else 0)
+        y = np.where(x < 3, 1, 0)
+        y = np.where(y > -3, 1, 0)
+        return 1 / 6 * (x + 3) * y
 
 
 class SquaredReLU(Differentiable):
@@ -220,10 +213,6 @@ class SquaredReLU(Differentiable):
         np.ndarray
         """
         return np.power(ReLU.compute(x), 2)
-    
-    @classmethod
-    def compute_vector(cls, x):
-        return np.power(ReLU.compute_vector(x), 2)
 
     @classmethod
     def differentiate(self, x):
@@ -237,8 +226,7 @@ class SquaredReLU(Differentiable):
         -------
         np.ndarray
         """
-        return 0 if x < 0 else 2 * x
-
+        return np.where(x < 0, 0, 2 * x)
 
 SquaredRectifiedLinearUnit = SquaredReLU
 SquareReLU = SquaredReLU
