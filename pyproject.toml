@@ -8,10 +8,7 @@ maintainers = ["Animenosekai <animenosekai.mail@gmail.com>"]
 readme = "README.md"
 repository = "https://github.com/Animenosekai/gymnasium"
 documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
-keywords = [
-    "animenosekai",
-    "machine learning"
-]
+keywords = ["animenosekai", "machine learning"]
 classifiers = [
     # Status
     "Development Status :: 3 — Alpha",
@@ -37,7 +34,7 @@ classifiers = [
 ]
 
 [tool.poetry.dependencies]
-python = "^3.9"
+python = "^3.10"
 numpy = "^1.26.2"
 
 [tool.poetry.scripts]
