@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from gymnasium.neural.activations import ReLU, Sigmoid
-from gymnasium.neural.layers import Linear
+from gymnasium.neural.layers import Linear, ActivationLayer
 from gymnasium.neural.network import Network
 from gymnasium.neural.optimizers import SGD
 from gymnasium.neural.reports.console import ConsoleReport
@@ -48,25 +48,31 @@ training_set = Set(train_images, train_labels)
 test_set = Set(test_images, test_labels)
 network = Network(
     [
-        Linear.generate(784, 100, ReLU),
-        Linear.generate(100, 100, ReLU),
+        Linear.generate(784, 100),
+        ActivationLayer(ReLU),
+        Linear.generate(100, 100),
+        ActivationLayer(ReLU),
         Linear.generate(100, 10),
     ],
     # loss_func=CrossEntropyLoss,
     loss_func=MeanSquareLoss,
     optimizer=SGD(learning_rate=0.01),
 )
-network.train(training_set, epochs=50, batch_size=64, report=ConsoleReport())
+network.train(training_set, epochs=20, batch_size=64, report=ConsoleReport())
 network(test_set.inputs[0])
 print("Done training!")
 print("Loss", network.loss(test_set))
 print("Accuracy", network.accuracy(test_set))
 # Display the first 50 images and labels from the test set
-for i in range(min(50, len(test_set))):
+right = 0
+count = min(100, len(test_set))
+for i in range(count):
     # plt.subplot(2, 5, i + 1)
     output = network.forward(test_set.inputs[i])
     print("Output:", output)
     print("Expected:", test_set.expected[i])
+    if np.argmax(output) == np.argmax(test_set.expected[i]):
+        right += 1
     print("Prediction:", np.argmax(output))
     print("Expected:", np.argmax(test_set.expected[i]))
     plt.subplot(10, 25, i + 1)
@@ -74,6 +80,7 @@ for i in range(min(50, len(test_set))):
     # plt.title(np.argmax(test_set.expected[i]))
     plt.title(str(np.argmax(output)))
     plt.axis("off")
+print("Accuracy:", (right / count) * 100, "%")
 # Show the plot
 plt.show()
 # criterion = CrossEntropyLoss()

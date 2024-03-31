@@ -12,7 +12,7 @@ import uuid
 
 from gymnasium import np
 from gymnasium import typed as t
-from gymnasium.neural.activations import ActivationFunction, Identity
+# from gymnasium.neural.activations import ActivationFunction, Identity
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.states import TrainingState
 
@@ -49,7 +49,7 @@ class Layer(abc.ABC):
         kwargs
         """
         super().__init__(*args, **kwargs)
-        self.id = id or uuid.uuid4()
+        self._id = id or uuid.uuid4()
 
     # @abc.abstractmethod
     def forward(self, inputs: t.Tensor) -> t.Tensor:
@@ -142,14 +142,14 @@ class WeightedLayer(Layer):
 
     weights: t.Array2D
     biases: t.Array1D
-    activation: ActivationFunction = Identity
+    # activation: ActivationFunction = Identity
 
     @classmethod
     def generate(
         cls,
         num_inputs: int,
         num_outputs: int,
-        activation: ActivationFunction = Identity,
+        # activation: ActivationFunction = Identity,
     ) -> "Layer":
         """
         Parameters
@@ -169,6 +169,6 @@ class WeightedLayer(Layer):
         return cls(
             weights=np.random.normal(mu, np.sqrt(mu), (num_inputs, num_outputs)),
             biases=np.zeros((num_outputs,)),
-            activation=activation,
+            # activation=activation,
         )
 
