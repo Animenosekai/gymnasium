@@ -125,6 +125,7 @@ class ConsoleReport(TrainingReport, Report):
         ----------
         state: TrainingState
         """
+        self.debug(state, "")
         self.debug(state, "📊 Calculating loss")
 
     def new_loss(self, state: TrainingState):

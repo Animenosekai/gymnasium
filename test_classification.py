@@ -1,14 +1,19 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import torch
+import os
 from gymnasium.neural.activations import ReLU, Sigmoid
-from gymnasium.neural.layers import Linear, ActivationLayer
+from gymnasium.neural.layers import ActivationLayer, Linear
+from gymnasium.neural.losses import CrossEntropyLoss, MeanSquareLoss
 from gymnasium.neural.network import Network
 from gymnasium.neural.optimizers import SGD
 from gymnasium.neural.reports.console import ConsoleReport
 from gymnasium.neural.set import Set
 from torchvision import transforms
-from gymnasium.neural.losses import CrossEntropyLoss, MeanSquareLoss
 from torchvision.datasets import MNIST
+
+from gymnasium.neural.states.training import TrainingState
+from gymnasium.state import State
 
 # Load the MNIST dataset
 mnist_train = MNIST(
@@ -46,7 +51,13 @@ train_labels = one_hot_encode(train_labels)
 test_labels = one_hot_encode(test_labels)
 training_set = Set(train_images, train_labels)
 test_set = Set(test_images, test_labels)
-network = Network(
+class MNISTNetwork(Network):
+    def accuracy(self, set: Set) -> float:
+        outputs = self.forward(set.inputs)
+        right = np.count_nonzero(np.argmax(outputs, axis=1) == np.argmax(set.expected, axis=1))
+        return right / len(set)
+# loss_func=CrossEntropyLoss,
+network = MNISTNetwork(
     [
         Linear.generate(784, 100),
         ActivationLayer(ReLU),
@@ -54,11 +65,26 @@ network = Network(
         ActivationLayer(ReLU),
         Linear.generate(100, 10),
     ],
-    # loss_func=CrossEntropyLoss,
     loss_func=MeanSquareLoss,
     optimizer=SGD(learning_rate=0.01),
 )
-network.train(training_set, epochs=20, batch_size=64, report=ConsoleReport())
+# import cProfile
+# import pstats
+# p = cProfile.Profile()
+# s = p.run("network.train(training_set, epochs=1, batch_size=64, report=ConsoleReport())")
+# pstats.Stats(s).sort_stats(pstats.SortKey.TIME).print_stats()
+class Reporter(ConsoleReport):
+    def new_loss(self, state: TrainingState):
+        with open("loss", "w") as f:
+            f.write(str(list(state.losses)))
+        return super().new_loss(state)
+    
+    def new_accuracy(self, state: TrainingState):
+        with open("accuracy", "w") as f:
+            f.write(str(list(state.accuracies)))
+        return super().new_accuracy(state)
+
+network.train(training_set, epochs=50, batch_size=128, report=Reporter())
 network(test_set.inputs[0])
 print("Done training!")
 print("Loss", network.loss(test_set))
@@ -80,7 +106,7 @@ for i in range(count):
     # plt.title(np.argmax(test_set.expected[i]))
     plt.title(str(np.argmax(output)))
     plt.axis("off")
-print("Accuracy:", (right / count) * 100, "%")
+print("Accuracy:", network.accuracy(test_set) * 100, "%")
 # Show the plot
 plt.show()
 # criterion = CrossEntropyLoss()

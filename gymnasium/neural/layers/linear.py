@@ -10,7 +10,6 @@ from gymnasium.neural.layer import Cache, WeightedLayer
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.states.training import TrainingState
 
-
 class LinearCache(Cache):
     inputs: t.Tensor
 

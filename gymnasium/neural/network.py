@@ -2,23 +2,26 @@ import typing
 
 from gymnasium import np
 from gymnasium import typed as t
-from gymnasium.neural.activations import Identity
-from gymnasium.neural.losses import LossFunction, MeanSquareLoss
 from gymnasium.neural.layer import Layer
-from gymnasium.neural.regularizations import (Disabled, Regularization,
-                                              RegularizationMethod)
+from gymnasium.neural.losses import LossFunction, MeanSquareLoss
+from gymnasium.neural.optimizer import Optimizer
+from gymnasium.neural.optimizers import Adam
+from gymnasium.neural.regularizations import Disabled, RegularizationMethod
 from gymnasium.neural.report import (Reporter, TrainingReport, VoidReport,
                                      reportable)
 from gymnasium.neural.set import Set
 from gymnasium.neural.states import TrainingState
-from gymnasium.neural.optimizer import Optimizer
-from gymnasium.neural.optimizers import Adam
 
 
 class Network:
     """A simple neural network"""
 
-    def __init__(self, layers: typing.Iterable[Layer], loss_func: LossFunction = MeanSquareLoss, optimizer: Optimizer = Adam):
+    def __init__(
+        self,
+        layers: typing.Iterable[Layer],
+        loss_func: LossFunction = MeanSquareLoss,
+        optimizer: Optimizer = Adam,
+    ):
         """
         Initialize the network.
 
@@ -26,6 +29,8 @@ class Network:
         ----------
         layers: Iterable | list
             The layers of the network.
+        loss_func: LossFunction
+        optimizer: Optimizer
         loss: LossFunction
         """
         self.layers = list(layers)
@@ -128,11 +133,13 @@ class Network:
 
         Parameters
         ----------
+        set: Set
+        state: TrainingState
+        regularization: RegularizationMethod
+            The regularization method.
         inputs: np.ndarray | t.Vector
             The input to train on.
         expected: np.ndarray | t.Vector
-        regularization: RegularizationMethod
-            The regularization method.
 
         Returns
         -------
@@ -184,12 +191,32 @@ class Network:
             The accuracy.
         """
         outputs = self.forward(set.inputs)
-        return np.mean(np.argmax(outputs, axis=0) == np.argmax(set.expected, axis=0))
-    
+        return 0
+        # return np.max(absolute).item() - np.mean(np.abs(outputs - set.expected)).item()
+        # return np.mean(np.argmax(outputs, axis=0) == np.argmax(set.expected, axis=0))
+
     def recall(self, set: Set) -> float:
+        """
+        Parameters
+        ----------
+        set: Set
+
+        Returns
+        -------
+        float
+        """
         return 1.0
-    
+
     def precision(self, set: Set) -> float:
+        """
+        Parameters
+        ----------
+        set: Set
+
+        Returns
+        -------
+        float
+        """
         return 1.0
 
     predict = forward
