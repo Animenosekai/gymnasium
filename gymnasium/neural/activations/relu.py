@@ -12,8 +12,7 @@ class ReLU(Differentiable):
 
     @classmethod
     def compute(cls, x):
-        x[x < 0] = 0
-        return x
+        return np.where(x < 0, 0, x)
 
     @classmethod
     def differentiate(self, x):
