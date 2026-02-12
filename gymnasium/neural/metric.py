@@ -9,8 +9,7 @@ class Metric(abc.ABC):
 
     @abc.abstractmethod
     def compute(self, predicted: t.Tensor, expected: t.Tensor) -> float:
-        """
-        Compute the metric.
+        """Compute the metric.
 
         Parameters
         ----------
@@ -23,6 +22,7 @@ class Metric(abc.ABC):
         -------
         float
             The metric value.
+
         """
 
     def __call__(self, predicted: t.Tensor, expected: t.Tensor) -> float:

@@ -13,12 +13,12 @@ class AdaGrad(Optimizer):
         self,
         learning_rate: t.AdaptiveParameter[float, TrainingState] = 0.01,
         epsilon: t.AdaptiveParameter[float, TrainingState] = 1e-08,
-    ):
-        """
-        Parameters
+    ) -> None:
+        """Parameters
         ----------
         learning_rate: t.AdaptiveParameter, default = 0.01
         epsilon: t.AdaptiveParameter, default = 1e-08
+
         """
         self.learning_rate = (
             learning_rate if callable(learning_rate) else constant(learning_rate)
@@ -33,8 +33,7 @@ class AdaGrad(Optimizer):
         gradient: t.Vector,
         state: TrainingState,
     ) -> t.Vector:
-        """
-        Performs Adagrad update rules.
+        """Performs Adagrad update rules.
 
         Parameters
         ----------
@@ -51,6 +50,7 @@ class AdaGrad(Optimizer):
         Returns
         -------
         t.Vector
+
         """
         try:
             decay = self.decays[id] ** 2

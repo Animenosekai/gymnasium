@@ -16,8 +16,7 @@ class Hyper:
 
 
 def constant(value: t.T):
-    """
-    A constant function.
+    """A constant function.
 
     Parameters
     ----------
@@ -26,11 +25,11 @@ def constant(value: t.T):
     Returns
     -------
     AdaptiveParameter
+
     """
 
     def constant_parameter(state: TrainingState) -> t.T:
-        """
-        The constant function
+        """The constant function
 
         Parameters
         ----------
@@ -39,6 +38,7 @@ def constant(value: t.T):
         Returns
         -------
         T
+
         """
         return value
 
@@ -53,75 +53,75 @@ class HyperProxy:
 
     @property
     def batch_size(self) -> int:
-        """
-        The batch size
+        """The batch size
 
         Returns
         -------
         int
+
         """
-        if not self.state._hyper.batch_size:
+        if not self.state.hyper_config.batch_size:
             return 0
-        return self.state._hyper.batch_size(self.state)
+        return self.state.hyper_config.batch_size(self.state)
 
     def set_batch_size(self, value) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         value
+
         """
         if not callable(value):
-            self.state._hyper.batch_size = constant(value)
+            self.state.hyper_config.batch_size = constant(value)
         else:
-            self.state._hyper.batch_size = value
+            self.state.hyper_config.batch_size = value
 
     @property
     def epochs(self) -> int:
-        """
-        The number of epochs
+        """The number of epochs
 
         Returns
         -------
         int
+
         """
-        if not self.state._hyper.epochs:
+        if not self.state.hyper_config.epochs:
             return 0
-        return self.state._hyper.epochs(self.state)
+        return self.state.hyper_config.epochs(self.state)
 
     def set_epochs(self, value) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         value
+
         """
         if not callable(value):
-            self.state._hyper.epochs = constant(value)
+            self.state.hyper_config.epochs = constant(value)
         else:
-            self.state._hyper.epochs = value
+            self.state.hyper_config.epochs = value
 
     @property
     def learning_rate(self) -> float:
-        """
-        The learning rate
+        """The learning rate
 
         Returns
         -------
         float
+
         """
-        if not self.state._hyper.learning_rate:
+        if not self.state.hyper_config.learning_rate:
             return 0
-        return self.state._hyper.learning_rate(self.state)
+        return self.state.hyper_config.learning_rate(self.state)
 
     def set_learning_rate(self, value) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         value
+
         """
         if not callable(value):
-            self.state._hyper.learning_rate = constant(value)
+            self.state.hyper_config.learning_rate = constant(value)
         else:
-            self.state._hyper.learning_rate = value
+            self.state.hyper_config.learning_rate = value
 
 
 @dataclasses.dataclass
@@ -134,7 +134,7 @@ class TrainingSets:
 class TrainingState(State):
     """The current state of the training session"""
 
-    _hyper: Hyper = dataclasses.field(default_factory=Hyper)
+    hyper_config: Hyper = dataclasses.field(default_factory=Hyper)
     sets: TrainingSets = dataclasses.field(default_factory=TrainingSets)
     # Current state
     epoch: int = 0
@@ -149,12 +149,12 @@ class TrainingState(State):
 
     @property
     def hyper(self) -> HyperProxy:
-        """
-        The hyperparameters for the training session
+        """The hyperparameters for the training session
 
         Returns
         -------
         HyperProxy
         TrainingHyper
+
         """
         return HyperProxy(self)

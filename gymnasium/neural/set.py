@@ -1,5 +1,4 @@
-"""
-The set module
+"""The set module
 This module contains the Set class which is used to store data for training and testing.
 """
 
@@ -19,39 +18,40 @@ class Set:
     permutation: t.Array1D = dataclasses.field(init=False)
 
     def __post_init__(self) -> None:
-        """
-        After the set is initialized
+        """After the set is initialized
 
         Raises
         ------
         ValueError
+
         """
         self.validate()
         self.permutation = np.arange(self.inputs.shape[0])
 
     def validate(self) -> None:
-        """
-        Validate the set
+        """Validate the set
 
         Raises
         ------
         ValueError
+
         """
         self.inputs = np.atleast_2d(self.inputs)
         self.expected = np.atleast_2d(self.expected)
         if self.inputs.shape[0] != self.expected.shape[0]:
+            msg = "The number of inputs must equal the number of expected values."
             raise ValueError(
-                "The number of inputs must equal the number of expected values.",
+                msg,
             )
 
     def reorder(self, permutation: t.Array1D) -> None:
-        """
-        Reorder the data
+        """Reorder the data
 
         Parameters
         ----------
         permutation: np.ndarray
             The permutation to reorder the data with
+
         """
         # We need to use the original data to reorder correctly
         # or we keep track of the cumulative permutation.
@@ -99,8 +99,7 @@ class Set:
     def partition(self, *ratios: float, **kwargs: float) -> list["Set"]: ...
 
     def partition(self, *ratios: float, **kwargs: float) -> list["Set"]:
-        """
-        Partition the set into multiple sets.
+        """Partition the set into multiple sets.
 
         Parameters
         ----------
@@ -112,12 +111,14 @@ class Set:
         Raises
         ------
         ValueError
+
         """
         all_ratios = list(ratios) + list(kwargs.values())
         if not all_ratios:
             all_ratios = [0.8, 0.2]
         if abs(sum(all_ratios) - 1.0) > 1e-9:
-            raise ValueError("The sum of the ratios must be 1.")
+            msg = "The sum of the ratios must be 1."
+            raise ValueError(msg)
 
         sizes = [int(ratio * self.inputs.shape[0]) for ratio in all_ratios]
         # Adjust last size to account for rounding errors
@@ -136,8 +137,7 @@ class Set:
         return results
 
     def batches(self, batch_size: int) -> typing.Iterator["Set"]:
-        """
-        Iterate over the set in batches.
+        """Iterate over the set in batches.
 
         Parameters
         ----------
@@ -147,6 +147,7 @@ class Set:
         Returns
         -------
         list
+
         """
         for i in range(0, len(self), batch_size):
             yield Set(
@@ -164,23 +165,23 @@ class Set:
         return self.inputs.shape[0]
 
     def __getitem__(self, index: int | slice | t.Array1D) -> "Set":
-        """
-        Get an item from the set
+        """Get an item from the set
 
         Parameters
         ----------
         index
+
         """
         return Set(inputs=self.inputs[index], expected=self.expected[index])
 
     def __setitem__(self, index: typing.Any, value: tuple[t.Tensor, t.Tensor]) -> None:
-        """
-        Set an item in the set
+        """Set an item in the set
 
         Parameters
         ----------
         index
         value
+
         """
         self.inputs[index], self.expected[index] = value
 
@@ -190,11 +191,11 @@ class Set:
 
     @classmethod
     def empty(cls) -> "Set":
-        """
-        An empty set
+        """An empty set
 
         Parameters
         ----------
         cls
+
         """
         return cls(np.empty((0, 0)), np.empty((0, 0)))

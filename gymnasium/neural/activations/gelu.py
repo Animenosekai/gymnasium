@@ -4,27 +4,26 @@ from gymnasium.neural.utils.erf import erf
 
 
 class GELU(Differentiable):
-    """
-    A Gaussian error linear unit activation function
+    """A Gaussian error linear unit activation function
     - f(x) = 0.5 * x * (1 + erf(x / sqrt(2)))
     - f'(x) = 0.5 * (1 + erf(x / sqrt(2)) + (x * exp(-x^2 / 2)) / sqrt(2 * pi))
     """
 
     def compute(self, x):
-        """
-        Parameters
+        """Parameters
         ----------
         self
         x
+
         """
         return 0.5 * x * (1 + erf(x / np.sqrt(2)))
 
     def differentiate(self, x):
-        """
-        Parameters
+        """Parameters
         ----------
         self
         x
+
         """
         return 0.5 * (
             1

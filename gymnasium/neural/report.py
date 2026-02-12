@@ -17,8 +17,7 @@ class Report:
         self.sessions = []
 
     def log(self, state: State, *msgs: Any, **kwargs: Any) -> None:
-        """
-        When the network logs a message.
+        """When the network logs a message.
 
         Parameters
         ----------
@@ -27,6 +26,7 @@ class Report:
         kwargs
         *msgs: Iterable[str]
             The messages to log.
+
         """
 
     def __call__(
@@ -35,8 +35,7 @@ class Report:
         *msgs: typing.Any,
         **kwargs: typing.Any,
     ) -> typing.Any:
-        """
-        Alias for `self.log(...)`
+        """Alias for `self.log(...)`
 
         Parameters
         ----------
@@ -47,29 +46,30 @@ class Report:
         Returns
         -------
         Any
+
         """
         return self.log(state, *msgs, **kwargs)
 
     def debug(self, state: State, *msgs: typing.Any, **kwargs: typing.Any) -> None:
-        """
-        When the network debugs a message.
+        """When the network debugs a message.
 
         Parameters
         ----------
         state: State
         message: str
             The message that was logged.
+
         """
 
     def warn(self, state: State, *msgs: typing.Any, **kwargs: typing.Any) -> None:
-        """
-        When the network warns the user.
+        """When the network warns the user.
 
         Parameters
         ----------
         state: State
         message: str
             The message that was logged.
+
         """
 
     def error(
@@ -79,33 +79,33 @@ class Report:
         *msgs: typing.Any,
         **kwargs: typing.Any,
     ) -> None:
-        """
-        When an error occurs.
+        """When an error occurs.
 
         Parameters
         ----------
         state: State
         error: Exception
             The error that occurred.
+
         """
 
     def handshake(self, state: State) -> None:
-        """
-        The first contact between the network and the reporter.
+        """The first contact between the network and the reporter.
 
         Parameters
         ----------
         state: State
+
         """
         self.sessions.append(state)
 
     def end(self, state: State) -> None:
-        """
-        When the network ends.
+        """When the network ends.
 
         Parameters
         ----------
         state: State
+
         """
         if state in self.sessions:
             self.sessions.remove(state)
@@ -115,50 +115,51 @@ class VoidReport(Report):
     """A reporter that does nothing."""
 
     def __getattr__(self, name: str) -> typing.Callable[..., typing.Any]:
-        """
-        Parameters
+        """Parameters
         ----------
         name: str
 
         Returns
         -------
         Any
+
         """
         return lambda *args, **kwargs: None
 
 
 P = typing.ParamSpec("P")
 R = typing.TypeVar("R", bound=Report)
-Reporter = typing.Union[VoidReport, R]
+Reporter = VoidReport | R
 
 
 def reportable(state_type: type[StateType] = State):
-    """
-    A decorator that makes a high-level function reportable.
+    """A decorator that makes a high-level function reportable.
 
     Parameters
     ----------
     state_type: type | typing.Type[State]
         The type of state that the function takes.
+
     """
 
     def decorator(
         func: typing.Callable[typing.Concatenate[typing.Any, StateType, P], typing.Any],
     ) -> typing.Callable[typing.Concatenate[typing.Any, P], typing.Any]:
-        """
-        Parameters
+        """Parameters
         ----------
         func: (Concatenate) -> NoneType
+
         """
 
         def wrapper(self: typing.Any, *args: P.args, **kwargs: P.kwargs) -> typing.Any:
-            """
-            Parameters
+            """Parameters
             ----------
-            args
+
+            Args:
             kwargs
             self: Report
             state: State
+
             """
             state = state_type()
             report: Reporter[Report] = kwargs.get("report", VoidReport())
@@ -178,26 +179,25 @@ def reportable(state_type: type[StateType] = State):
 
 class TrainingReport(Report):
     def input_validation(self, state: TrainingState) -> None:
-        """
-        When the network starts to validate the input.
+        """When the network starts to validate the input.
 
         Parameters
         ----------
         state: State
+
         """
 
     def finished_input_validation(self, state: TrainingState) -> None:
-        """
-        When the network finishes validating the input.
+        """When the network finishes validating the input.
 
         Parameters
         ----------
         state: State
+
         """
 
     def new_epoch(self, state: TrainingState) -> None:
-        """
-        Start a new epoch.
+        """Start a new epoch.
 
         Parameters
         ----------
@@ -205,11 +205,11 @@ class TrainingReport(Report):
         epoch: int
         epochs: int
         session: UUID
+
         """
 
     def new_batch(self, state: TrainingState) -> None:
-        """
-        Start a new batch.
+        """Start a new batch.
 
         Parameters
         ----------
@@ -218,49 +218,50 @@ class TrainingReport(Report):
         batch_size: int
         size: int
         session: UUID
+
         """
 
     def new_step(self, state: TrainingState) -> None:
-        """
-        Start a new step.
+        """Start a new step.
 
         Parameters
         ----------
         state: State
+
         """
 
     def calculating_loss(self, state: TrainingState) -> None:
-        """
-        Start a new loss.
+        """Start a new loss.
 
         Parameters
         ----------
         state: State
+
         """
 
     def calculating_accuracy(self, state: TrainingState) -> None:
-        """
-        Start a new accuracy.
+        """Start a new accuracy.
 
         Parameters
         ----------
         state: State
+
         """
 
     def new_loss(self, state: TrainingState) -> None:
-        """
-        When the network calculated the loss.
+        """When the network calculated the loss.
 
         Parameters
         ----------
         state: State
+
         """
 
     def new_accuracy(self, state: TrainingState) -> None:
-        """
-        When the network calculated the accuracy.
+        """When the network calculated the accuracy.
 
         Parameters
         ----------
         state: State
+
         """

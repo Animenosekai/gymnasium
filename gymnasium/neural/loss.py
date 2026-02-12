@@ -10,8 +10,7 @@ class Loss(Differentiable, abc.ABC):
 
     @abc.abstractmethod
     def compute(self, predicted: t.Tensor, expected: t.Tensor) -> t.Tensor:
-        """
-        Computes the loss.
+        """Computes the loss.
 
         Parameters
         ----------
@@ -22,12 +21,12 @@ class Loss(Differentiable, abc.ABC):
         -------
         t.Tensor
             The output of the function.
+
         """
 
     @abc.abstractmethod
     def differentiate(self, predicted: t.Tensor, expected: t.Tensor) -> t.Tensor:
-        """
-        Computes the derivative of the loss.
+        """Computes the derivative of the loss.
 
         Parameters
         ----------
@@ -38,6 +37,7 @@ class Loss(Differentiable, abc.ABC):
         -------
         t.Tensor
             The derivative of the loss.
+
         """
 
 

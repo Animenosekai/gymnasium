@@ -1,3 +1,7 @@
+import importlib
+import io
+import json
+import time
 import typing
 import uuid
 
@@ -20,11 +24,10 @@ class Network:
     def __init__(
         self,
         layers: typing.Iterable[Layer],
-        loss_func: type[LossFunction] | LossFunction = MeanSquareLoss,
+        loss_func: LossFunction = MeanSquareLoss,
         optimizer: type[Optimizer] | Optimizer = Adam,
     ) -> None:
-        """
-        Initialize the network.
+        """Initialize the network.
 
         Parameters
         ----------
@@ -33,6 +36,7 @@ class Network:
         loss_func: LossFunction
         optimizer: Optimizer
         loss: LossFunction
+
         """
         self.layers: list[Layer] = list(layers)
         "The layers of the network"
@@ -54,10 +58,9 @@ class Network:
         validation_set: Set | float = 0.2,
         batch_size: t.AdaptiveParameter[int, TrainingState] = 1,
         regularization: RegularizationMethod = Disabled,
-        report: Reporter[TrainingReport] = VoidReport(),
+        report: Reporter[TrainingReport] | None = None,
     ) -> None:
-        """
-        Train the network.
+        """Train the network.
 
         Parameters
         ----------
@@ -70,13 +73,14 @@ class Network:
         validation_set: Set | float, default = 0.2
             The validation set.
         batch_size: AdaptiveParameter | int, default = 1
-            The size of the mini-batches. The whole batch will be passed through the network
-            at once, and the average of the gradients will be used to update the weights.
+            The size of the mini-batches.
         regularization: RegularizationMethod
             The regularization method.
+
         """
+        report = report or VoidReport()
         report.input_validation(state)
-        if isinstance(validation_set, (int, float)):
+        if isinstance(validation_set, int | float):
             # If `validation_set` is a float, then it must be a percentage
             # of the training data to use for validation
             state.sets.training, state.sets.validation = training_set.partition(
@@ -89,7 +93,6 @@ class Network:
         state.hyper.set_epochs(epochs)
         state.hyper.set_batch_size(batch_size)
         report.finished_input_validation(state)
-        import time
 
         while state.hyper.epochs - state.epoch > 0:
             if state.stop:
@@ -117,6 +120,9 @@ class Network:
                         break
                     time.sleep(0.1)
 
+                if state.stop:
+                    break
+
                 if state.save_path:
                     self.dump(state.save_path)
                     state.save_path = None
@@ -138,8 +144,7 @@ class Network:
                 report.new_accuracy(state)
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """
-        Compute the output of the network.
+        """Compute the output of the network.
 
         Parameters
         ----------
@@ -150,6 +155,7 @@ class Network:
         -------
         np.ndarray
             The output of the network.
+
         """
         # Chaining the layers
         for layer in self.layers:
@@ -162,8 +168,7 @@ class Network:
         state: TrainingState,
         regularization: RegularizationMethod = Disabled,
     ) -> t.Tensor:
-        """
-        Compute the gradients.
+        """Compute the gradients.
 
         Parameters
         ----------
@@ -179,6 +184,7 @@ class Network:
         -------
         t.Tensor
             The gradient.
+
         """
         # Outputs is a list of vectors
         # Note: The shape of `outputs` is (num_of_layers, size_of_vector)
@@ -194,8 +200,7 @@ class Network:
         return gradient
 
     def loss(self, set: Set) -> float:
-        """
-        Compute the loss.
+        """Compute the loss.
 
         Parameters
         ----------
@@ -206,13 +211,13 @@ class Network:
         -------
         float
             The loss.
+
         """
-        l = self.loss_func.compute(set.expected, self.forward(set.inputs))
-        return float(np.mean(l))
+        loss_val = self.loss_func.compute(set.expected, self.forward(set.inputs))
+        return float(np.mean(loss_val))
 
     def accuracy(self, set: Set) -> float:
-        """
-        Compute the accuracy.
+        """Compute the accuracy.
 
         Parameters
         ----------
@@ -223,32 +228,33 @@ class Network:
         -------
         float
             The accuracy.
+
         """
         outputs = self.forward(set.inputs)
         return Accuracy().compute(outputs, set.expected)
 
     def recall(self, set: Set) -> float:
-        """
-        Parameters
+        """Parameters
         ----------
         set: Set
 
         Returns
         -------
         float
+
         """
         outputs = self.forward(set.inputs)
         return Recall().compute(outputs, set.expected)
 
     def precision(self, set: Set) -> float:
-        """
-        Parameters
+        """Parameters
         ----------
         set: Set
 
         Returns
         -------
         float
+
         """
         outputs = self.forward(set.inputs)
         return Precision().compute(outputs, set.expected)
@@ -286,27 +292,25 @@ class Network:
             from gymnasium.differentiable import Differentiable
 
             for key, value in layer.__dict__.items():
-                if key in ["weights", "biases", "_id", "cache"]:
+                if key in ["weights", "biases", "id_val", "cache"]:
                     continue
                 if (
                     isinstance(
                         value,
-                        (
-                            int,
-                            float,
-                            str,
-                            bool,
-                            list,
-                            tuple,
-                            dict,
-                            type,
-                            Differentiable,
-                        ),
+                        int
+                        | float
+                        | str
+                        | bool
+                        | list
+                        | tuple
+                        | dict
+                        | type
+                        | Differentiable,
                     )
                     or value is None
                 ):
                     # If it's a type (like a class) or a Differentiable instance, store its class info
-                    if isinstance(value, (type, Differentiable)):
+                    if isinstance(value, type | Differentiable):
                         cls_obj = value if isinstance(value, type) else value.__class__
                         layer_info["config"][key] = {
                             "type": "class",
@@ -321,9 +325,6 @@ class Network:
 
     def dumps(self) -> bytes:
         """Dumps the network to a robust, safe byte format using NumPy."""
-        import io
-        import json
-
         buffer = io.BytesIO()
         structure = self._get_serializable_structure()
 
@@ -351,9 +352,7 @@ class Network:
     @classmethod
     def loads(cls, data: bytes) -> "Network":
         """Loads the network from robust byte format."""
-        import importlib
         import io
-        import json
 
         buffer = io.BytesIO(data)
         # allow_pickle=False for security
@@ -399,8 +398,8 @@ class Network:
                 # Create layer instance (assuming dataclass or standard init handles config)
                 layer = layer_cls(**config)
 
-                # Restore ID
-                layer._id = layer_info["id"]
+                # Save ID
+                layer.id_val = layer_info["id"]
                 layers.append(layer)
 
             # Re-initialize optimizer if it was an instance (Adam, etc.)

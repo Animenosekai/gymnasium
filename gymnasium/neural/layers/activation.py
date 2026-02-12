@@ -19,14 +19,14 @@ class ActivationLayer(Layer):
     cache: ActivationCache = dataclasses.field(default_factory=ActivationCache)
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         inputs: t.Tensor
 
         Returns
         -------
         t.Tensor
+
         """
         self.cache.inputs = inputs
         return self.activation.compute(inputs)
@@ -37,8 +37,7 @@ class ActivationLayer(Layer):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         errors: t.Tensor
         state: TrainingState
@@ -47,6 +46,7 @@ class ActivationLayer(Layer):
         Returns
         -------
         t.Tensor
+
         """
         inputs: t.Tensor = self.cache.inputs
         return self.activation.differentiate(inputs) * errors

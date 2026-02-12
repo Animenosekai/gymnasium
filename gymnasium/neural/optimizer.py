@@ -14,8 +14,7 @@ class Optimizer(abc.ABC):
         gradient: t.Vector,
         state: TrainingState,
     ) -> t.Vector:
-        """
-        Parameters
+        """Parameters
         ----------
         id: Hashable
             A unique identifier for the parameter.
@@ -30,5 +29,6 @@ class Optimizer(abc.ABC):
         Returns
         -------
         t.Vector
+
         """
         return current

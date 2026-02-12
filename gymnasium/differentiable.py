@@ -11,8 +11,7 @@ class Differentiable(abc.ABC):
 
     @abc.abstractmethod
     def compute(self, x: t.Tensor) -> t.Tensor:
-        """
-        Computes the activation function for a given input.
+        """Computes the activation function for a given input.
 
         Parameters
         ----------
@@ -24,6 +23,7 @@ class Differentiable(abc.ABC):
         t.Tensor
         t.Scalar
             The output of the function.
+
         """
 
     # This allows us to call the activation function like a function.
@@ -33,21 +33,20 @@ class Differentiable(abc.ABC):
     # output = activation(inputs)
 
     def __call__(self, x: t.Tensor) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         x: t.Tensor
 
         Returns
         -------
         t.Tensor
+
         """
         return self.compute(x=x)
 
     @abc.abstractmethod
     def differentiate(self, x: t.Tensor) -> t.Tensor:
-        """
-        Computes the derivative of the activation function for a given input.
+        """Computes the derivative of the activation function for a given input.
 
         Parameters
         ----------
@@ -58,6 +57,7 @@ class Differentiable(abc.ABC):
         -------
         t.Tensor
             The derivative of the activation function.
+
         """
 
 

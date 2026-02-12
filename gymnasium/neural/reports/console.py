@@ -5,13 +5,13 @@ from gymnasium.neural.states import State, TrainingState
 
 
 class ConsoleReport(TrainingReport, Report):
-    """
-    A report that outputs to the console.
+    """A report that outputs to the console.
 
     Raises:
     ------
 
     Error:
+
     """
 
     def __init__(self) -> None:
@@ -19,43 +19,36 @@ class ConsoleReport(TrainingReport, Report):
         super().__init__()
 
     def log(self, state: State, *msgs: Any, **kwargs: Any) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: State
         msgs
         kwargs
         message: str
+
         """
-        print(
-            f"(gymnasium) ℹ️ Session {str(state.id).partition('-')[0]}:",
-            *msgs,
-            **kwargs,
-        )
 
     def debug(self, state: State, *msgs: Any, **kwargs: Any) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: State
         msgs
         kwargs
         message: str
+
         """
-        session = str(state.id).partition("-")[0]
-        print(f"(gymnasium) 💻 Session {session}:", *msgs, **kwargs)
+        str(state.id).partition("-")[0]
 
     def warn(self, state: State, *msgs: Any, **kwargs: Any) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: State
         msgs
         kwargs
         message: str
+
         """
-        session = str(state.id).partition("-")[0]
-        print(f"(gymnasium) ⚠️ Session {session}:", *msgs, **kwargs)
+        str(state.id).partition("-")[0]
 
     def error(
         self,
@@ -64,8 +57,7 @@ class ConsoleReport(TrainingReport, Report):
         *msgs: Any,
         **kwargs: Any,
     ) -> NoReturn:
-        """
-        Parameters
+        """Parameters
         ----------
         state: State
         error: Exception
@@ -75,50 +67,50 @@ class ConsoleReport(TrainingReport, Report):
         Raises
         ------
         error
+
         """
-        session = str(state.id).partition("-")[0]
-        print(f"(gymnasium) ❌ Session {session}:", *msgs, **kwargs)
+        str(state.id).partition("-")[0]
         raise error
 
     def handshake(self, state: State) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: State
         session_type: SessionType
+
         """
         super().handshake(state)
         self.debug(state, f"🤝 Handshake, starting a {type(state)}")
 
     def input_validation(self, state: TrainingState):
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         return self.debug(state, "🔍 Input validation")
 
     def finished_input_validation(self, state: TrainingState):
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         return self.debug(state, "✅ Finished input validation")
 
     def new_epoch(self, state: TrainingState) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         self.debug(state, f"🔄 Epoch {state.epoch}/{state.hyper.epochs}")
 
     def new_batch(self, state: TrainingState) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         self.debug(
             state,
@@ -127,34 +119,34 @@ class ConsoleReport(TrainingReport, Report):
         )
 
     def calculating_loss(self, state: TrainingState) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         self.debug(state, "")
         self.debug(state, "📊 Calculating loss")
 
     def new_loss(self, state: TrainingState) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         self.debug(state, f"📉 Calculated loss: {state.losses[-1]}")
 
     def calculating_accuracy(self, state: TrainingState) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         self.debug(state, "📊 Calculating accuracy")
 
     def new_accuracy(self, state: TrainingState) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         self.debug(state, f"📈 Calculated accuracy: {state.accuracies[-1]}")

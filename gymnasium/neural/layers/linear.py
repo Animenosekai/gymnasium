@@ -1,5 +1,4 @@
-"""
-Linear layers are widely used either for Dense Neural Module or Convolutional Neural Module, to cite the most
+"""Linear layers are widely used either for Dense Neural Module or Convolutional Neural Module, to cite the most
 popular. The architecture is made of two sets of ``neurons`` a.k.a ``perceptrons``, all connected with weights and biases.
 """
 
@@ -33,8 +32,7 @@ class Linear(WeightedLayer):
         weights: t.Tensor | None = None,
         biases: t.Tensor | None = None,
     ) -> None:
-        """
-        Supports:
+        """Supports:
         - Linear(in_features, out_features)
         - Linear(weights=w, biases=b)
         - Linear(w, b)
@@ -42,10 +40,11 @@ class Linear(WeightedLayer):
         if weights is not None:
             self.weights = weights
             self.biases = biases
-        elif isinstance(in_features_or_weights, (int, np.integer)):
-            if not isinstance(out_features_or_biases, (int, np.integer)):
+        elif isinstance(in_features_or_weights, int | np.integer):
+            if not isinstance(out_features_or_biases, int | np.integer):
+                msg = "If in_features is an integer, out_features must also be an integer."
                 raise ValueError(
-                    "If in_features is an integer, out_features must also be an integer.",
+                    msg,
                 )
             mu: float = 2 / in_features_or_weights
             self.weights = np.random.normal(
@@ -59,14 +58,14 @@ class Linear(WeightedLayer):
             self.biases = out_features_or_biases
 
         # Initialize remaining fields
-        self._id = id or uuid.uuid4()
+        self.id_val = id or uuid.uuid4()
         self.cache = LinearCache()
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         inputs: t.Tensor
+
         """
         # Keep track of inputs for naive back-propagation
         self.cache.inputs = inputs
@@ -78,12 +77,12 @@ class Linear(WeightedLayer):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         errors
         state: TrainingState
         optimizer: Optimizer
+
         """
         normalization: float = 1 / errors.shape[0]  # Normalize by the batch_size
         # Compute the gradients

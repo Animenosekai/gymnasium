@@ -3,8 +3,7 @@ from gymnasium.differentiable import Differentiable
 
 
 class BinaryStep(Differentiable):
-    """
-    A binary step activation function
+    """A binary step activation function
     - f(x) = 1 if x >= 0 else 0
     - f'(x) = 0
     """

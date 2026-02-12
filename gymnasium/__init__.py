@@ -7,15 +7,15 @@ from .neural.sets.mnist import load_mnist
 from .neural.states import TrainingState
 
 __all__ = [
+    "Layer",
+    "Network",
+    "Report",
+    "Set",
+    "TrainingReport",
+    "TrainingState",
     "__author__",
     "__copyright__",
     "__license__",
     "__version__",
-    "Layer",
-    "Network",
-    "Report",
-    "TrainingReport",
-    "Set",
     "load_mnist",
-    "TrainingState",
 ]

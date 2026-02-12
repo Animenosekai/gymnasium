@@ -5,7 +5,6 @@ from gymnasium.__info__ import __version__
 
 def main() -> None:
     """"""
-    print("hello world")
 
 
 def entry() -> None:
@@ -14,7 +13,7 @@ def entry() -> None:
         description="A simple and straightforward machine learning framework",
     )
     parser.add_argument("--version", "-v", action="version", version=__version__)
-    args = parser.parse_args()
+    parser.parse_args()
     main()
 
 

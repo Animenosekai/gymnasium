@@ -10,8 +10,7 @@ P = 0.3275911
 
 
 def erf(x: t.Tensor) -> t.Tensor:
-    """
-    From Handbook of Mathematical Functions, formula 7.1.26
+    """From Handbook of Mathematical Functions, formula 7.1.26
 
     Parameters
     ----------
@@ -20,6 +19,7 @@ def erf(x: t.Tensor) -> t.Tensor:
     Returns
     -------
     t.Tensor
+
     """
     # save the sign of x
     sign = np.sign(x)

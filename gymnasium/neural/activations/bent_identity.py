@@ -3,8 +3,7 @@ from gymnasium.differentiable import Differentiable
 
 
 class BentIdentity(Differentiable):
-    """
-    A bent identity activation function
+    """A bent identity activation function
     - f(x) = ((sqrt(x^2 + 1) - 1) / 2) + x
     - f'(x) = (x / (2 * sqrt(x^2 + 1))) + 1
     """

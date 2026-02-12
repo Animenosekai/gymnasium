@@ -16,10 +16,10 @@ class State:
         self.id = uuid.uuid4()
 
     def __hash__(self) -> int:
-        """
-        Returns
+        """Returns
         -------
         int
+
         """
         return hash(self.id)
 

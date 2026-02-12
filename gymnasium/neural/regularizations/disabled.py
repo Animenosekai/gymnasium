@@ -5,19 +5,19 @@ from gymnasium.neural.states import TrainingState
 
 class Disabled(Regularization):
     def factor(self, state: TrainingState) -> int:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
+
         """
         return 0
 
     def bias(self, state: TrainingState, layer: WeightedLayer) -> int:
-        """
-        Parameters
+        """Parameters
         ----------
         state: TrainingState
         layer: Layer
+
         """
         return 0
 

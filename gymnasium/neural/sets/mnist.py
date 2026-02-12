@@ -9,8 +9,7 @@ from gymnasium.neural.set import Set
 
 
 def load_idx(path: Path) -> t.Tensor:
-    """
-    Load data from an IDX file.
+    """Load data from an IDX file.
 
     Parameters
     ----------
@@ -21,6 +20,7 @@ def load_idx(path: Path) -> t.Tensor:
     -------
     t.Tensor
         The data as a NumPy array.
+
     """
     with path.open("rb") as f:
         # Read magic number and dimensions
@@ -31,14 +31,14 @@ def load_idx(path: Path) -> t.Tensor:
         elif magic == 2049:  # Labels
             data = np.frombuffer(f.read(), dtype=np.uint8)
         else:
-            raise ValueError(f"Invalid magic number {magic} in {path}")
+            msg = f"Invalid magic number {magic} in {path}"
+            raise ValueError(msg)
 
         return data.astype(np.float64)
 
 
 def to_one_hot(labels: t.Tensor, num_classes: int = 10) -> t.Tensor:
-    """
-    Convert labels to one-hot encoding.
+    """Convert labels to one-hot encoding.
 
     Parameters
     ----------
@@ -51,6 +51,7 @@ def to_one_hot(labels: t.Tensor, num_classes: int = 10) -> t.Tensor:
     -------
     t.Tensor
         The one-hot encoded labels.
+
     """
     one_hot = np.zeros((labels.shape[0], num_classes))
     for i, label in enumerate(labels):
@@ -63,8 +64,7 @@ def load_mnist(
     one_hot: bool = True,
     normalize: bool = True,
 ) -> tuple[Set, Set]:
-    """
-    Load the MNIST dataset.
+    """Load the MNIST dataset.
 
     Parameters
     ----------
@@ -79,6 +79,7 @@ def load_mnist(
     -------
     tuple[Set, Set]
         The training and testing sets.
+
     """
     root = Path(path)
     # Check if we are inside the 'MNIST/raw' or just the parent
@@ -99,7 +100,8 @@ def load_mnist(
     for key, filename in files.items():
         file_path = raw_path / filename
         if not file_path.exists():
-            raise FileNotFoundError(f"MNIST file not found: {file_path}")
+            msg = f"MNIST file not found: {file_path}"
+            raise FileNotFoundError(msg)
         data[key] = load_idx(file_path)
 
     if normalize:

@@ -14,11 +14,11 @@ class SGD(Optimizer):
         learning_rate: t.AdaptiveParameter[float, TrainingState] = 0.01,
         momentum: t.AdaptiveParameter[float, TrainingState] = 0.0,
     ) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         learning_rate: t.AdaptiveParameter, default = 0.01
         momentum: t.AdaptiveParameter, default = 0.0
+
         """
         self.learning_rate = (
             learning_rate if callable(learning_rate) else constant(learning_rate)
@@ -33,8 +33,7 @@ class SGD(Optimizer):
         gradient: t.Tensor,
         state: TrainingState,
     ) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         id: Hashable
         current: t.Tensor
@@ -44,6 +43,7 @@ class SGD(Optimizer):
         Returns
         -------
         t.Tensor
+
         """
         try:
             velocity = self.velocities[id]

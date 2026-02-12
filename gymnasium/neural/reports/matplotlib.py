@@ -24,9 +24,12 @@ class MatplotlibReporter(TrainingReport):
     def __init__(self, interactive: bool = True) -> None:
         super().__init__()
         if not _HAS_MPL:
-            raise ImportError(
+            msg = (
                 "The `MatplotlibReporter` requires the `matplotlib` library. "
-                "You can install it with `pip install gymnasium[matplotlib]`.",
+                "You can install it with `pip install gymnasium[matplotlib]`."
+            )
+            raise ImportError(
+                msg,
             )
         self.interactive = interactive
         self.fig: Figure | None = None
@@ -50,17 +53,13 @@ class MatplotlibReporter(TrainingReport):
         self.ax_acc.set_ylabel("Accuracy")
 
         # Key press events
-        def on_key(event):
+        def on_key(event) -> None:
             if event.key == "p":
                 state.pause = not state.pause
-                status = "Paused" if state.pause else "Resumed"
-                print(f"[Matplotlib] Training {status}")
             elif event.key == "s":
                 state.save_path = "matplotlib_checkpoint.npz"
-                print(f"[Matplotlib] Save requested at {state.save_path}")
-            elif event.key == "q" or event.key == "escape":
+            elif event.key in ("q", "escape"):
                 state.stop = True
-                print("[Matplotlib] Stop requested")
 
         self.fig.canvas.mpl_connect("key_press_event", on_key)
 

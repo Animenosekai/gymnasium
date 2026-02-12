@@ -20,9 +20,12 @@ class TqdmReporter(TrainingReport):
     def __init__(self) -> None:
         super().__init__()
         if not _HAS_TQDM:
-            raise ImportError(
+            msg = (
                 "The `TqdmReporter` requires the `tqdm` library. "
-                "You can install it with `pip install gymnasium[tqdm]`.",
+                "You can install it with `pip install gymnasium[tqdm]`."
+            )
+            raise ImportError(
+                msg,
             )
         self.epoch_pbar: tqdm | None = None
         self.batch_pbar: tqdm | None = None

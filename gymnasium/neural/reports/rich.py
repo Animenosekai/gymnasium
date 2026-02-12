@@ -8,11 +8,7 @@ try:
     from rich.live import Live
     from rich.panel import Panel
     from rich.progress import (
-        BarColumn,
         Progress,
-        SpinnerColumn,
-        TextColumn,
-        TimeRemainingColumn,
     )
     from rich.table import Table
 
@@ -39,9 +35,12 @@ class RichReporter(TrainingReport):
     def __init__(self, console: Console | None = None) -> None:
         super().__init__()
         if not _HAS_RICH:
-            raise ImportError(
+            msg = (
                 "The `RichReporter` requires the `rich` library. "
-                "You can install it with `pip install gymnasium[rich]`.",
+                "You can install it with `pip install gymnasium[rich]`."
+            )
+            raise ImportError(
+                msg,
             )
         self.console: Console = console or Console()
         self.live: Live | None = None
@@ -54,8 +53,7 @@ class RichReporter(TrainingReport):
         self._stop_event = threading.Event()
 
     def _listen_for_keys(self, state: TrainingState) -> None:
-        """
-        A simple keyboard listener for the console.
+        """A simple keyboard listener for the console.
         Note: This is basic and might not catch all keys across all OSs,
         but provides a way to interact without heavy dependencies.
         """

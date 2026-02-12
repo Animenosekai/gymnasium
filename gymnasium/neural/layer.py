@@ -1,5 +1,4 @@
-"""
-What is a layer?
+"""What is a layer?
 ================
 A layer is a collection of neurons. The inputs to a layer are passed as
 inputs to each neuron in the layer. The outputs of the neurons in the layer
@@ -21,19 +20,20 @@ from gymnasium.neural.states import TrainingState
 
 class Cache:
     def __getattribute__(self, name: str) -> typing.Any:
-        """
-        Parameters
+        """Parameters
         ----------
         name: str
 
         Raises
         ------
         AttributeError
+
         """
         data = super().__getattribute__(name)
         if data is None:
+            msg = f"Cache has no attribute '{name}'. Did you forget to call `forward`? Are you asking for the same attribute twice?"
             raise AttributeError(
-                f"Cache has no attribute '{name}'. Did you forget to call `forward`? Are you asking for the same attribute twice?",
+                msg,
             )
         setattr(self, name, None)
         return data
@@ -48,20 +48,19 @@ class Layer(abc.ABC):
         *args: typing.Any,
         **kwargs: typing.Any,
     ) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         id: Hashable, default = None
         args
         kwargs
+
         """
         super().__init__(*args, **kwargs)
-        self._id: typing.Hashable = id or uuid.uuid4()
+        self.id_val: typing.Hashable = id or uuid.uuid4()
 
-    # @abc.abstractmethod
+    @abc.abstractmethod
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """
-        Compute the output of the layer.
+        """Compute the output of the layer.
 
         Parameters
         ----------
@@ -74,15 +73,24 @@ class Layer(abc.ABC):
         t.Vector
         np.ndarray
             The output of the layer.
+
         """
         raise NotImplementedError
 
-    # This allows us to call the layer like a function.
-    # Example
-    # -------
-    # layer = Layer(...)
-    # outputs = layer(inputs)
-    __call__ = forward
+    def __call__(self, inputs: t.Tensor) -> t.Tensor:
+        """Compute the output of the layer.
+
+        Parameters
+        ----------
+        inputs: t.Tensor
+            The input to the layer.
+
+        Returns
+        -------
+        t.Tensor
+
+        """
+        return self.forward(inputs)
 
     @abc.abstractmethod
     def backward(
@@ -91,8 +99,7 @@ class Layer(abc.ABC):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Vector:
-        """
-        Parameters
+        """Parameters
         ----------
         errors: t.Vector
             The error of the layer.
@@ -104,12 +111,12 @@ class Layer(abc.ABC):
         Returns
         -------
         t.Vector
+
         """
 
     @classmethod
     def generate(cls, *args: typing.Any, **kwargs: typing.Any) -> "Layer":
-        """
-        Parameters
+        """Parameters
         ----------
         cls
         args
@@ -118,27 +125,28 @@ class Layer(abc.ABC):
         Returns
         -------
         Layer
+
         """
         return cls(*args, **kwargs)
 
     @property
     def id(self) -> typing.Hashable:
-        """
-        Returns
+        """Returns
         -------
         Hashable
+
         """
         try:
-            return self._id
+            return self.id_val
         except AttributeError:
-            self._id = uuid.uuid4()
-            return self._id
+            self.id_val = uuid.uuid4()
+            return self.id_val
 
     def generate_id(self, id: typing.Hashable | None = None) -> typing.Hashable:
-        """
-        Parameters
+        """Parameters
         ----------
         id: Hashable, default = None
+
         """
         if id:
             return (self.id, id)
@@ -151,7 +159,7 @@ class WeightedLayer(Layer):
 
     weights: t.Array2D
     biases: t.Array1D
-    _id: typing.Hashable | None = dataclasses.field(
+    id_val: typing.Hashable | None = dataclasses.field(
         default=None,
         init=False,
         repr=False,
@@ -170,8 +178,7 @@ class WeightedLayer(Layer):
         num_outputs: int,
         # activation: ActivationFunction = Identity,
     ) -> "Layer":
-        """
-        Parameters
+        """Parameters
         ----------
         cls
         num_inputs: int
@@ -183,6 +190,7 @@ class WeightedLayer(Layer):
         Returns
         -------
         Layer
+
         """
         mu: float = 2 / num_inputs
         return cls(

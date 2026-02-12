@@ -7,8 +7,7 @@ from gymnasium.neural.states.training import TrainingState, constant
 
 
 class Adam(Optimizer):
-    """
-    Uses the Adam update rule, which incorporates moving averages of both the
+    """Uses the Adam update rule, which incorporates moving averages of both the
     gradient and its square and a bias correction term.
     """
 
@@ -19,11 +18,11 @@ class Adam(Optimizer):
         beta2: t.AdaptiveParameter[float, TrainingState] = 0.999,
         epsilon: t.AdaptiveParameter[float, TrainingState] = 1e-08,
     ) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         learning_rate: t.AdaptiveParameter, default = 0.01
         beta1: t.AdaptiveParameter, default = 0.9
+
         """
         self.learning_rate = (
             learning_rate if callable(learning_rate) else constant(learning_rate)

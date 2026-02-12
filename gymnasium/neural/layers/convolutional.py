@@ -17,8 +17,7 @@ class ConvolutionalCache(Cache):
 
 @dataclasses.dataclass
 class Convolutional2D(WeightedLayer):
-    """
-    Convolutional Neural Networks (CNN) are a class of Neural Networks that uses convolutional filters.
+    """Convolutional Neural Networks (CNN) are a class of Neural Networks that uses convolutional filters.
     Their particularity is their ability to synthesize information and learn spatial features.
     They are mainly used in Image Analysis, but are also known as *sliding windows* in Natural Language Processing (NLP).
     ``Conv2d`` network applies a 2D convolution on a 4D tensor.
@@ -29,26 +28,26 @@ class Convolutional2D(WeightedLayer):
     cache: ConvolutionalCache = dataclasses.field(default_factory=ConvolutionalCache)
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         inputs: t.Tensor
 
         Returns
         -------
         t.Tensor
+
         """
-        FN, C, FH, FW = self.weights.shape
-        N, C, H, W = inputs.shape
+        fn, _, fh, fw = self.weights.shape
+        n, _, h, w = inputs.shape
         # TODO: display a warning if the stride does not match the input image size
-        out_h = int((H + 2 * self.pad - FH) // self.stride) + 1
-        out_w = int((W + 2 * self.pad - FW) // self.stride) + 1
+        out_h = int((h + 2 * self.pad - fh) // self.stride) + 1
+        out_w = int((w + 2 * self.pad - fw) // self.stride) + 1
         # Convolution
-        col = image_to_column(inputs, FH, FW, self.stride, self.pad)
-        col_weight = self.weights.reshape(FN, -1).T
+        col = image_to_column(inputs, fh, fw, self.stride, self.pad)
+        col_weight = self.weights.reshape(fn, -1).T
         # Linear computation
         out = np.dot(col, col_weight) + self.biases
-        out = out.reshape(N, out_h, out_w, -1).transpose(0, 3, 1, 2)
+        out = out.reshape(n, out_h, out_w, -1).transpose(0, 3, 1, 2)
         # Save in the cache for manual back propagation
         self.cache.x = inputs
         self.cache.x_col = col
@@ -56,23 +55,23 @@ class Convolutional2D(WeightedLayer):
         return out
 
     def backward(self, errors, state: TrainingState, optimizer: Optimizer):
-        """
-        Parameters
+        """Parameters
         ----------
         errors
         state: TrainingState
         optimizer: Optimizer
         dout: np.ndarray
+
         """
-        FN, C, FH, FW = self.weights.shape
-        dout = errors.transpose(0, 2, 3, 1).reshape(-1, FN)
+        fn, c, fh, fw = self.weights.shape
+        dout = errors.transpose(0, 2, 3, 1).reshape(-1, fn)
         # Parameters gradient
         db = np.sum(dout, axis=0)
         dw_col = np.dot(self.cache.x_col.T, dout)
-        dw = dw_col.transpose(1, 0).reshape(FN, C, FH, FW)
+        dw = dw_col.transpose(1, 0).reshape(fn, c, fh, fw)
         # Downstream gradient
         dcol = np.dot(dout, self.cache.weight_col.T)
-        dx = column_to_image(dcol, self.cache.x.shape, FH, FW, self.stride, self.pad)
+        dx = column_to_image(dcol, self.cache.x.shape, fh, fw, self.stride, self.pad)
         # Save the gradients
         self.weights = optimizer.compute(
             self.generate_id("weight"),
@@ -90,7 +89,7 @@ class Convolutional2D(WeightedLayer):
 
     @classmethod
     def generate(
-        self,
+        cls,
         num_inputs: int,
         num_outputs: int,
         filter_size: tuple[int],

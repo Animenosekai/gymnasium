@@ -66,7 +66,10 @@ Documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
 
 [dependency-groups]
 dev = [
+    "mypy>=1.19.1",
+    "pyright>=1.1.408",
     "pytest>=8.0.0",
+    "ruff>=0.15.0",
 ]
 
 
@@ -93,18 +96,29 @@ warn_unreachable = true
 warn_incomplete_stub = true
 
 [tool.ruff.lint]
-select = ["ALL"]
+select = ["E", "F", "W", "B", "I", "N", "UP", "PL", "SLF", "RSE", "RET", "SIM", "ARG", "T20", "PIE", "PT", "S", "C4", "ISC", "TID", "FLY", "PERF", "FURB", "RUF", "D", "ANN", "TD", "FIX", "COM", "PTH"]
 ignore = [
-    "D400", # ends-in-period: Checks for docstrings in which the first line does not end in a period.
-    "D415", # ends-in-punctuation: Checks for docstrings in which the first line does not end in a punctuation mark, such as a period, question mark, or exclamation point.
-    "ERA001", # commented-out-code: Checks for commented-out Python code.
-    "PLR0913", # too-many-arguments: Checks for function definitions that include too many arguments. The default maximum is 5.
-    "C901", # complex-structure: Checks for functions with a high McCabe complexity.
-    "FIX002", # line-contains-todo: Checks for "TODO" comments.
-    "D212", # multi-line-summary-first-line: Checks for docstring summary lines that are not positioned on the first physical line of the docstring.
-    "D203", # one-blank-line-before-class: Checks for docstrings on class definitions that are not preceded by a blank line.
-    "D413", # blank-line-after-last-section: Checks for missing blank lines after the last section of a multiline docstring.
-    "TD003", # missing-todo-link: Checks that a TODO comment is associated with a link to a relevant issue or ticket.
+    "D400",    # First line should end with a period
+    "D415",    # First line should end with a period, question mark, or exclamation point
+    "ERA001",  # commented-out-code
+    "PLR0913", # too-many-arguments
+    "C901",    # complex-structure
+    "PLW0603", # global statement
+    "ARG001",  # Unused function argument
+    "ARG002",  # Unused method argument
+    "ARG001",  # Unused function argument (often required by interface)
+    "ARG002",  # Unused method argument (often required by interface)
+    "ARG005",  # Unused lambda argument
+    "E501",    # Line too long
+    "PLR2004", # Magic value used in comparison
+    "F403",    # import *
+    "PLC0415", # import should be at top-level
+    "PLR0912", # too many branches
+    "PLR0915", # too many statements
+    "N801",    # Class name should use CapWords
+    "ANN401",  # Dynamically typed expressions (Any) are disallowed
+    "D105",    # Missing docstring in magic method
+    "D107",    # Missing docstring in __init__
 ]
 extend-safe-fixes = ["D200", "TID252", "ANN201"]
 

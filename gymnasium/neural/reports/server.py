@@ -1,10 +1,22 @@
 """Server reporter using FastAPI"""
 
+"""
+Unified server report for the Gymnasium training process.
+
+This module provides a FastAPI-based server for real-time monitoring of training
+processes, including live metrics and control signals (stop, pause, save).
+"""
+
 import asyncio
+import tempfile
 import threading
+import time
 import typing
+from pathlib import Path
 
 from gymnasium import __version__
+from gymnasium.neural.report import TrainingReport
+from gymnasium.neural.states import TrainingState
 
 try:
     import uvicorn
@@ -19,7 +31,7 @@ except ImportError:
 
     class WebSocket: ...  # type: ignore
 
-    class WebSocketDisconnect(Exception): ...  # type: ignore
+    class WebSocketDisconnect(Exception): ...  # noqa: N818
 
     class BaseModel: ...  # type: ignore
 
@@ -56,9 +68,12 @@ class ServerReporter(TrainingReport):
     def __init__(self, host: str = "127.0.0.1", port: int = 8000) -> None:
         super().__init__()
         if not _HAS_SERVER:
-            raise ImportError(
+            msg = (
                 "The `ServerReporter` requires `fastapi`, `uvicorn`, and `pydantic`. "
-                "You can install them with `pip install gymnasium[server]`.",
+                "You can install them with `pip install gymnasium[server]`."
+            )
+            raise ImportError(
+                msg,
             )
         self.host = host
         self.port = port
@@ -108,9 +123,6 @@ class ServerReporter(TrainingReport):
 
         @self.app.get("/download")
         async def download_model() -> FileResponse:
-            import os
-            import tempfile
-
             path = "active_model_download.npz"
             if self.training_state:
                 # We save to a temporary location to avoid collision
@@ -124,8 +136,6 @@ class ServerReporter(TrainingReport):
                 self.training_state.save_path = path
 
                 # Wait a bit for the background loop to catch it
-                import time
-
                 start_wait = time.time()
                 while (
                     self.training_state.save_path is not None
@@ -245,32 +255,40 @@ class ServerReporter(TrainingReport):
         self.server_instance.run()
 
     def handshake(self, state: TrainingState) -> None:  # type: ignore
+        """
+        Initialize the reporter with the training state.
+
+        Starts the FastAPI server in a background thread.
+        """
         super().handshake(state)
         self.training_state = state
         self.state_data["status"] = "training"
         self.server_thread = threading.Thread(target=self._run_server, daemon=True)
         self.server_thread.start()
-        print(f"Training server started at http://{self.host}:{self.port}")
 
     def finished_input_validation(self, state: TrainingState) -> None:
+        """Update total epochs after validation."""
         self.state_data["total_epochs"] = state.hyper.epochs
 
     def new_epoch(self, state: TrainingState) -> None:
+        """Update epoch and reset batch."""
         self.state_data["epoch"] = state.epoch
         self.state_data["batch"] = 0
 
     def new_batch(self, state: TrainingState) -> None:
+        """Update batch info and hyperparameters."""
         self.state_data["batch"] = state.batch
         self.state_data["learning_rate"] = state.hyper.learning_rate
         self.state_data["batch_size"] = state.hyper.batch_size
 
     def new_accuracy(self, state: TrainingState) -> None:
+        """Update metrics."""
         self.state_data["losses"] = state.losses
         self.state_data["accuracies"] = state.accuracies
 
     def end(self, state: TrainingState) -> None:  # type: ignore
+        """Mark training as completed."""
         self.state_data["status"] = "completed"
         super().end(state)
-        print("Training session completed. Server remains active for final inspection.")
         # We don't stop the thread so the user can see final results.
         # It will die when the main process exits due to daemon=True.

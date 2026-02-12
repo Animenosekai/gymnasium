@@ -3,15 +3,13 @@ from gymnasium.differentiable import Differentiable
 
 
 class Identity(Differentiable):
-    """
-    An identity activation function
+    """An identity activation function
     - f(x) = x
     - f'(x) = 1
     """
 
     def compute(self, x):
-        """
-        Parameters
+        """Parameters
         ----------
         self
         x: np.ndarray
@@ -19,12 +17,12 @@ class Identity(Differentiable):
         Returns
         -------
         np.ndarray
+
         """
         return x
 
     def differentiate(self, x):
-        """
-        Parameters
+        """Parameters
         ----------
         self
         x: np.ndarray
@@ -32,6 +30,7 @@ class Identity(Differentiable):
         Returns
         -------
         np.ndarray
+
         """
         return np.zeros_like(x) + 1
 

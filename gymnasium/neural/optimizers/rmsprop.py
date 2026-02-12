@@ -1,5 +1,4 @@
-"""
-Uses the RMSProp update rule, which uses a moving average of squared gradient values to set adaptive per-parameter
+"""Uses the RMSProp update rule, which uses a moving average of squared gradient values to set adaptive per-parameter
 learning rates.
 """
 
@@ -18,12 +17,12 @@ class RMSProp(Optimizer):
         decay: t.AdaptiveParameter[float, TrainingState] = 0.99,
         epsilon: t.AdaptiveParameter[float, TrainingState] = 1e-08,
     ) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         learning_rate: t.AdaptiveParameter, default = 0.01
         decay: t.AdaptiveParameter, default = 0.99
         epsilon: t.AdaptiveParameter, default = 1e-08
+
         """
         self.learning_rate = (
             learning_rate if callable(learning_rate) else constant(learning_rate)
@@ -39,8 +38,7 @@ class RMSProp(Optimizer):
         gradient: t.Tensor,
         state: TrainingState,
     ) -> t.Tensor:
-        """
-        Parameters
+        """Parameters
         ----------
         id: Hashable
         current: t.Tensor
@@ -50,6 +48,7 @@ class RMSProp(Optimizer):
         Returns
         -------
         t.Tensor
+
         """
         try:
             velocity = self.velocities[id]
