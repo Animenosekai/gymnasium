@@ -65,23 +65,23 @@ Incompatible versions:     2.x
 
 ```bash
 # Core only
-uv add gymnasium
+uv add git+https://github.com/Animenosekai/gymnasium.git
 
 # With specific features
-uv add gymnasium[rich,tqdm,matplotlib,server,jax]
+uv add "git+https://github.com/Animenosekai/gymnasium.git[rich,tqdm,matplotlib,server,jax]"
 
 # With all optional dependencies
-uv add gymnasium[all]
+uv add "git+https://github.com/Animenosekai/gymnasium.git[all]"
 ```
 
 #### Using pip
 
 ```bash
 # Core only
-pip install gymnasium
+pip install git+https://github.com/Animenosekai/gymnasium.git
 
 # With all reporters and JAX support
-pip install "gymnasium[all]"
+pip install "git+https://github.com/Animenosekai/gymnasium.git[all]"
 ```
 
 ### Development
