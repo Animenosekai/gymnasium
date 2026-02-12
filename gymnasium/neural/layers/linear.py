@@ -4,6 +4,8 @@ popular. The architecture is made of two sets of ``neurons`` a.k.a ``perceptrons
 """
 
 import dataclasses
+import typing
+import uuid
 
 from gymnasium import np
 from gymnasium import typed as t
@@ -20,7 +22,45 @@ class LinearCache(Cache):
 class Linear(WeightedLayer):
     """A linear layer is a layer that applies a linear transformation to the incoming data."""
 
-    cache: LinearCache = dataclasses.field(default_factory=LinearCache)
+    cache: LinearCache = dataclasses.field(default_factory=LinearCache, init=False)
+
+    def __init__(
+        self,
+        in_features_or_weights: int | t.Tensor | None = None,
+        out_features_or_biases: int | t.Tensor | None = None,
+        id: typing.Hashable | None = None,
+        *,
+        weights: t.Tensor | None = None,
+        biases: t.Tensor | None = None,
+    ) -> None:
+        """
+        Supports:
+        - Linear(in_features, out_features)
+        - Linear(weights=w, biases=b)
+        - Linear(w, b)
+        """
+        if weights is not None:
+            self.weights = weights
+            self.biases = biases
+        elif isinstance(in_features_or_weights, (int, np.integer)):
+            if not isinstance(out_features_or_biases, (int, np.integer)):
+                raise ValueError(
+                    "If in_features is an integer, out_features must also be an integer.",
+                )
+            mu: float = 2 / in_features_or_weights
+            self.weights = np.random.normal(
+                mu,
+                np.sqrt(mu),
+                (in_features_or_weights, out_features_or_biases),
+            )
+            self.biases = np.zeros((out_features_or_biases,))
+        else:
+            self.weights = in_features_or_weights
+            self.biases = out_features_or_biases
+
+        # Initialize remaining fields
+        self._id = id or uuid.uuid4()
+        self.cache = LinearCache()
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
         """

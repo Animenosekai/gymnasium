@@ -55,6 +55,7 @@ from .sigmoid import (
 )
 from .soft_plus import Mish, ShiftedSoftPlus, SoftPlus
 from .soft_sign import SoftSign
+from .softmax import Softmax
 
 __all__ = [
     "ActivationFunction",
@@ -99,6 +100,7 @@ __all__ = [
     "SigmoidLinearUnit",
     "SigmoidLU",
     "SiLU",
+    "Softmax",
     "SoftPlus",
     "SoftSign",
     "SoftStep",

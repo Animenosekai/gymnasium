@@ -4,6 +4,8 @@ import asyncio
 import threading
 import typing
 
+from gymnasium import __version__
+
 try:
     import uvicorn
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect

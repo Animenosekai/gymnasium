@@ -1,4 +1,5 @@
 import typing
+import uuid
 
 from gymnasium import np
 from gymnasium import typed as t
@@ -278,23 +279,39 @@ class Network:
             layer_info: dict[str, typing.Any] = {
                 "class": layer.__class__.__name__,
                 "module": layer.__module__,
-                "id": layer.id,
+                "id": str(layer.id) if isinstance(layer.id, uuid.UUID) else layer.id,
                 "config": {},
             }
             # Extract basic config (non-array attributes)
+            from gymnasium.differentiable import Differentiable
+
             for key, value in layer.__dict__.items():
                 if key in ["weights", "biases", "_id", "cache"]:
                     continue
                 if (
-                    isinstance(value, (int, float, str, bool, list, tuple, dict, type))
+                    isinstance(
+                        value,
+                        (
+                            int,
+                            float,
+                            str,
+                            bool,
+                            list,
+                            tuple,
+                            dict,
+                            type,
+                            Differentiable,
+                        ),
+                    )
                     or value is None
                 ):
-                    # If it's a type (like an activation function), store its name
-                    if isinstance(value, type):
+                    # If it's a type (like a class) or a Differentiable instance, store its class info
+                    if isinstance(value, (type, Differentiable)):
+                        cls_obj = value if isinstance(value, type) else value.__class__
                         layer_info["config"][key] = {
                             "type": "class",
-                            "module": value.__module__,
-                            "name": value.__name__,
+                            "module": cls_obj.__module__,
+                            "name": cls_obj.__name__,
                         }
                     else:
                         layer_info["config"][key] = value
@@ -348,7 +365,15 @@ class Network:
                 mod = importlib.import_module(info["module"])
                 return typing.cast(type, getattr(mod, info["name"]))
 
-            loss_func = get_class(structure["loss_func"])
+            def get_instance(info: dict[str, str]) -> typing.Any:
+                cls_obj = get_class(info)
+                try:
+                    return cls_obj()
+                except TypeError:
+                    # If it fails, maybe it's not meant to be instantiated or needs args
+                    return cls_obj
+
+            loss_func = get_instance(structure["loss_func"])
             optimizer_cls = get_class(structure["optimizer"])
 
             layers: list[Layer] = []
@@ -361,7 +386,7 @@ class Network:
                 config: dict[str, typing.Any] = {}
                 for k, v in layer_info["config"].items():
                     if isinstance(v, dict) and v.get("type") == "class":
-                        config[k] = get_class(typing.cast(dict[str, str], v))
+                        config[k] = get_instance(typing.cast(dict[str, str], v))
                     else:
                         config[k] = v
 

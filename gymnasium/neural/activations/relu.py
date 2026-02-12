@@ -23,7 +23,7 @@ class ReLU(Differentiable):
         -------
         np.ndarray
         """
-        return np.where(x < 0, 0, 1)
+        return np.where(x <= 0, 0, 1)
 
 
 RectifiedLinearUnit = ReLU

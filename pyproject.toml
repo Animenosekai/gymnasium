@@ -66,6 +66,7 @@ Documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
 
 [dependency-groups]
 dev = [
+    "pytest>=8.0.0",
 ]
 
 
