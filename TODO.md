@@ -17,9 +17,9 @@
 
 - [x] Implement accuracy, recall, and precision metrics
 - [x] Implement model saving and loading
-- Implement matplotlib, rich, tqdm, and server reporters
-- Implement MNIST dataset loader
-- Populate gymnasium.py API
+- [ ] Implement matplotlib, rich, tqdm, and server reporters
+- [x] Implement MNIST dataset loader
+- [ ] Populate gymnasium.py API
 
 ## Project Identity & Cleanup
 
