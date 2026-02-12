@@ -19,9 +19,9 @@ class Network:
     def __init__(
         self,
         layers: typing.Iterable[Layer],
-        loss_func: LossFunction = MeanSquareLoss,
-        optimizer: Optimizer = Adam,
-    ):
+        loss_func: type[LossFunction] | LossFunction = MeanSquareLoss,
+        optimizer: type[Optimizer] | Optimizer = Adam,
+    ) -> None:
         """
         Initialize the network.
 
@@ -33,11 +33,15 @@ class Network:
         optimizer: Optimizer
         loss: LossFunction
         """
-        self.layers = list(layers)
+        self.layers: list[Layer] = list(layers)
         "The layers of the network"
-        self.loss_func = loss_func
+        self.loss_func: LossFunction = (
+            loss_func() if isinstance(loss_func, type) else loss_func
+        )
         "The activation function for the output of the network"
-        self.optimizer = optimizer
+        self.optimizer: Optimizer = (
+            optimizer() if isinstance(optimizer, type) else optimizer
+        )
         "The optimizer for the network"
 
     @reportable(TrainingState)
@@ -75,8 +79,8 @@ class Network:
             # If `validation_set` is a float, then it must be a percentage
             # of the training data to use for validation
             state.sets.training, state.sets.validation = training_set.partition(
-                1 - validation_set,
-                validation_set,
+                1 - float(validation_set),
+                float(validation_set),
             )
         else:
             state.sets.training = training_set
@@ -90,21 +94,28 @@ class Network:
             report.new_epoch(state)
             # We first shuffle the training data so that the mini-batches are
             # The permutation is different for each epoch
-            state.sets.training.shuffle()
+            if state.sets.training:
+                state.sets.training.shuffle()
             state.batch = 0
-            for batch in state.sets.training.batches(state.hyper.batch_size):
+            training_batches = (
+                state.sets.training.batches(state.hyper.batch_size)
+                if state.sets.training
+                else []
+            )
+            for batch in training_batches:
                 state.batch += 1
                 report.new_batch(state)
                 self.backprop(batch, state, regularization)
             # compute validation loss and accuracy
-            report.calculating_loss(state)
-            state.losses.append(self.loss(state.sets.validation))
-            report.new_loss(state)
-            report.calculating_accuracy(state)
-            state.accuracies.append(self.accuracy(state.sets.validation))
-            report.new_accuracy(state)
+            if state.sets.validation:
+                report.calculating_loss(state)
+                state.losses.append(self.loss(state.sets.validation))
+                report.new_loss(state)
+                report.calculating_accuracy(state)
+                state.accuracies.append(self.accuracy(state.sets.validation))
+                report.new_accuracy(state)
 
-    def forward(self, inputs: t.Vector):
+    def forward(self, inputs: t.Tensor) -> t.Tensor:
         """
         Compute the output of the network.
 
@@ -128,7 +139,7 @@ class Network:
         set: Set,
         state: TrainingState,
         regularization: RegularizationMethod = Disabled,
-    ) -> tuple[typing.Iterable, typing.Iterable]:
+    ) -> t.Tensor:
         """
         Compute the gradients.
 
@@ -144,9 +155,8 @@ class Network:
 
         Returns
         -------
-        tuple
-            The gradients of the weights.
-            The gradients of the biases.
+        t.Tensor
+            The gradient.
         """
         # Outputs is a list of vectors
         # Note: The shape of `outputs` is (num_of_layers, size_of_vector)
@@ -161,7 +171,7 @@ class Network:
             gradient = layer.backward(gradient, state, optimizer=self.optimizer)
         return gradient
 
-    def loss(self, set: Set):
+    def loss(self, set: Set) -> float:
         """
         Compute the loss.
 
@@ -175,7 +185,8 @@ class Network:
         float
             The loss.
         """
-        return self.loss_func.compute(set.expected, self.forward(set.inputs))
+        l = self.loss_func.compute(set.expected, self.forward(set.inputs))
+        return float(np.mean(l))
 
     def accuracy(self, set: Set) -> float:
         """
@@ -223,28 +234,141 @@ class Network:
     predict = forward
     __call__ = forward
 
-    def dumps(self) -> None:
-        """"""
+    def _get_serializable_structure(self) -> dict[str, typing.Any]:
+        """Internal method to create a serializable dictionary of the network structure."""
+        structure: dict[str, typing.Any] = {
+            "version": "1.0",
+            "loss_func": {
+                "module": self.loss_func.__module__,
+                "name": self.loss_func.__name__
+                if isinstance(self.loss_func, type)
+                else self.loss_func.__class__.__name__,
+            },
+            "optimizer": {
+                "module": self.optimizer.__module__,
+                "name": self.optimizer.__name__
+                if isinstance(self.optimizer, type)
+                else self.optimizer.__class__.__name__,
+            },
+            "layers": [],
+        }
 
-    def dump(self, file) -> None:
-        """
-        Parameters
-        ----------
-        file
-        """
+        for layer in self.layers:
+            layer_info: dict[str, typing.Any] = {
+                "class": layer.__class__.__name__,
+                "module": layer.__module__,
+                "id": layer.id,
+                "config": {},
+            }
+            # Extract basic config (non-array attributes)
+            for key, value in layer.__dict__.items():
+                if key in ["weights", "biases", "_id", "cache"]:
+                    continue
+                if (
+                    isinstance(value, (int, float, str, bool, list, tuple, dict, type))
+                    or value is None
+                ):
+                    # If it's a type (like an activation function), store its name
+                    if isinstance(value, type):
+                        layer_info["config"][key] = {
+                            "type": "class",
+                            "module": value.__module__,
+                            "name": value.__name__,
+                        }
+                    else:
+                        layer_info["config"][key] = value
+
+            structure["layers"].append(layer_info)
+        return structure
+
+    def dumps(self) -> bytes:
+        """Dumps the network to a robust, safe byte format using NumPy."""
+        import io
+        import json
+
+        buffer = io.BytesIO()
+        structure = self._get_serializable_structure()
+
+        # Collect weights and biases separately for performance
+        params: dict[str, t.Tensor] = {}
+        for i, layer in enumerate(self.layers):
+            if hasattr(layer, "weights") and layer.weights is not None:
+                params[f"layer_{i}_weights"] = layer.weights
+            if hasattr(layer, "biases") and layer.biases is not None:
+                params[f"layer_{i}_biases"] = layer.biases
+
+        # Use np.savez to bundle JSON structure and binary parameters
+        np.savez_compressed(buffer, structure=json.dumps(structure), **params)
+        return buffer.getvalue()
+
+    def dump(self, file: str | typing.BinaryIO) -> None:
+        """Dumps the network to a file using a robust and safe format."""
+        data = self.dumps()
+        if isinstance(file, str):
+            with open(file, "wb") as f:
+                f.write(data)
+        else:
+            file.write(data)
 
     @classmethod
-    def loads(self, data: bytes):
-        """
-        Parameters
-        ----------
-        data: bytes
-        """
+    def loads(cls, data: bytes) -> "Network":
+        """Loads the network from robust byte format."""
+        import importlib
+        import io
+        import json
+
+        buffer = io.BytesIO(data)
+        # allow_pickle=False for security
+        with np.load(buffer, allow_pickle=False) as zip_file:
+            structure = json.loads(str(zip_file["structure"].item()))
+
+            # Reconstruct Loss and Optimizer
+            def get_class(info: dict[str, str]) -> type:
+                mod = importlib.import_module(info["module"])
+                return typing.cast(type, getattr(mod, info["name"]))
+
+            loss_func = get_class(structure["loss_func"])
+            optimizer_cls = get_class(structure["optimizer"])
+
+            layers: list[Layer] = []
+            for i, layer_info in enumerate(structure["layers"]):
+                # Reconstruct layer
+                mod = importlib.import_module(layer_info["module"])
+                layer_cls = getattr(mod, layer_info["class"])
+
+                # Reconstruct config
+                config: dict[str, typing.Any] = {}
+                for k, v in layer_info["config"].items():
+                    if isinstance(v, dict) and v.get("type") == "class":
+                        config[k] = get_class(typing.cast(dict[str, str], v))
+                    else:
+                        config[k] = v
+
+                # Fetch parameters
+                if f"layer_{i}_weights" in zip_file:
+                    config["weights"] = zip_file[f"layer_{i}_weights"]
+                if f"layer_{i}_biases" in zip_file:
+                    config["biases"] = zip_file[f"layer_{i}_biases"]
+
+                # Create layer instance (assuming dataclass or standard init handles config)
+                layer = layer_cls(**config)
+
+                # Restore ID
+                layer._id = layer_info["id"]
+                layers.append(layer)
+
+            # Re-initialize optimizer if it was an instance (Adam, etc.)
+            # For now, we assume it's the class or a default instance
+            return cls(
+                layers=layers,
+                loss_func=typing.cast(type[LossFunction], loss_func),
+                optimizer=typing.cast(type[Optimizer], optimizer_cls),
+            )
 
     @classmethod
-    def load(self, file):
-        """
-        Parameters
-        ----------
-        file
-        """
+    def load(cls, file: str | typing.BinaryIO) -> "Network":
+        """Loads the network from a file using a robust and safe format."""
+        if isinstance(file, str):
+            with open(file, "rb") as f:
+                return cls.loads(f.read())
+        return cls.loads(file.read())

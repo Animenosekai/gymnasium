@@ -22,7 +22,7 @@ class Linear(WeightedLayer):
 
     cache: LinearCache = dataclasses.field(default_factory=LinearCache)
 
-    def forward(self, inputs: t.Tensor):
+    def forward(self, inputs: t.Tensor) -> t.Tensor:
         """
         Parameters
         ----------
@@ -32,7 +32,12 @@ class Linear(WeightedLayer):
         self.cache.inputs = inputs
         return np.dot(inputs, self.weights) + self.biases
 
-    def backward(self, errors, state: TrainingState, optimizer: Optimizer):
+    def backward(
+        self,
+        errors: t.Tensor,
+        state: TrainingState,
+        optimizer: Optimizer,
+    ) -> t.Tensor:
         """
         Parameters
         ----------
@@ -40,10 +45,10 @@ class Linear(WeightedLayer):
         state: TrainingState
         optimizer: Optimizer
         """
-        normalization = 1 / errors.shape[0]  # Normalize by the batch_size
+        normalization: float = 1 / errors.shape[0]  # Normalize by the batch_size
         # Compute the gradients
-        dw = normalization * np.dot(self.cache.inputs.T, errors)
-        db = normalization * np.sum(errors, axis=0)
+        dw: t.Tensor = normalization * np.dot(self.cache.inputs.T, errors)
+        db: t.Tensor = normalization * np.sum(errors, axis=0)
         # Save the parameters' gradient
         self.weights = optimizer.compute(
             self.generate_id("weight"),

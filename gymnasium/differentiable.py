@@ -61,5 +61,8 @@ class Differentiable(abc.ABC):
         """
 
 
-DifferentiableFunction = typing.Union[Differentiable, type[Differentiable]]
-ActivationFunction = DifferentiableFunction
+DifferentiableFunction: typing.TypeAlias = typing.Union[
+    "Differentiable",
+    type["Differentiable"],
+]
+ActivationFunction: typing.TypeAlias = DifferentiableFunction

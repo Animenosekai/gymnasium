@@ -29,7 +29,12 @@ class Report:
             The messages to log.
         """
 
-    def __call__(self, state: State, *msgs: Any, **kwargs: Any) -> Any:
+    def __call__(
+        self,
+        state: State,
+        *msgs: typing.Any,
+        **kwargs: typing.Any,
+    ) -> typing.Any:
         """
         Alias for `self.log(...)`
 
@@ -45,7 +50,7 @@ class Report:
         """
         return self.log(state, *msgs, **kwargs)
 
-    def debug(self, state: State, *msgs: Any, **kwargs: Any) -> None:
+    def debug(self, state: State, *msgs: typing.Any, **kwargs: typing.Any) -> None:
         """
         When the network debugs a message.
 
@@ -56,7 +61,7 @@ class Report:
             The message that was logged.
         """
 
-    def warn(self, state: State, *msgs: Any, **kwargs: Any) -> None:
+    def warn(self, state: State, *msgs: typing.Any, **kwargs: typing.Any) -> None:
         """
         When the network warns the user.
 
@@ -67,7 +72,13 @@ class Report:
             The message that was logged.
         """
 
-    def error(self, state: State, error: Exception, *msgs: Any, **kwargs: Any) -> None:
+    def error(
+        self,
+        state: State,
+        error: Exception,
+        *msgs: typing.Any,
+        **kwargs: typing.Any,
+    ) -> None:
         """
         When an error occurs.
 
@@ -96,13 +107,14 @@ class Report:
         ----------
         state: State
         """
-        self.sessions.remove(state)
+        if state in self.sessions:
+            self.sessions.remove(state)
 
 
 class VoidReport(Report):
     """A reporter that does nothing."""
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> typing.Callable[..., typing.Any]:
         """
         Parameters
         ----------
@@ -131,15 +143,15 @@ def reportable(state_type: type[StateType] = State):
     """
 
     def decorator(
-        func: typing.Callable[typing.Concatenate[typing.Any, StateType, P], None],
-    ):
+        func: typing.Callable[typing.Concatenate[typing.Any, StateType, P], typing.Any],
+    ) -> typing.Callable[typing.Concatenate[typing.Any, P], typing.Any]:
         """
         Parameters
         ----------
         func: (Concatenate) -> NoneType
         """
 
-        def wrapper(self, *args: P.args, **kwargs: P.kwargs):
+        def wrapper(self: typing.Any, *args: P.args, **kwargs: P.kwargs) -> typing.Any:
             """
             Parameters
             ----------
@@ -155,6 +167,7 @@ def reportable(state_type: type[StateType] = State):
                 return func(self, state, *args, **kwargs)
             except Exception as e:
                 report.error(state, e)
+                raise
             finally:
                 report.end(state)
 

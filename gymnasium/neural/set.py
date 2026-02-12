@@ -12,12 +12,13 @@ from gymnasium import typed as t
 
 @dataclasses.dataclass
 class Set:
-    inputs: t.VectorArray
+    inputs: t.Tensor
     "The inputting data"
-    expected: t.VectorArray
+    expected: t.Tensor
     "The expected data"
+    permutation: t.Array1D = dataclasses.field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """
         After the set is initialized
 
@@ -52,9 +53,12 @@ class Set:
         permutation: np.ndarray
             The permutation to reorder the data with
         """
-        self.inputs = self.original_inputs[permutation]
-        self.expected = self.original_expected[permutation]
-        self.permutation = permutation
+        # We need to use the original data to reorder correctly
+        # or we keep track of the cumulative permutation.
+        # Here we assume we reorder from the current state.
+        self.inputs = self.inputs[permutation]
+        self.expected = self.expected[permutation]
+        self.permutation = self.permutation[permutation]
 
     def shuffle(self) -> None:
         """Shuffles the data"""
@@ -66,61 +70,35 @@ class Set:
         self.reorder(self.invert_permutation)
 
     @property
-    def original_inputs(self):
+    def original_inputs(self) -> t.Tensor:
         """The original inputs"""
         return self.inputs[self.invert_permutation]
 
     @property
-    def original_expected(self):
+    def original_expected(self) -> t.Tensor:
         """The original expected values"""
         return self.expected[self.invert_permutation]
 
     @property
-    def invert_permutation(self):
+    def invert_permutation(self) -> t.Array1D:
         """The inverted permutation"""
         return np.argsort(self.permutation)
 
     @typing.overload
-    def partition(self, training: float, validation: float, test: float) -> list["Set"]:
-        """
-        Parameters
-        ----------
-        training: float
-        validation: float
-        test: float
-
-        Returns
-        -------
-        list
-        """
+    def partition(
+        self,
+        training: float,
+        validation: float,
+        test: float,
+    ) -> list["Set"]: ...
 
     @typing.overload
-    def partition(self, training: float, validation: float) -> list["Set"]:
-        """
-        Parameters
-        ----------
-        training: float
-        validation: float
-
-        Returns
-        -------
-        list
-        """
+    def partition(self, training: float, validation: float) -> list["Set"]: ...
 
     @typing.overload
-    def partition(self, *ratios: float, **kwargs) -> list["Set"]:
-        """
-        Parameters
-        ----------
-        ratios
-        kwargs
+    def partition(self, *ratios: float, **kwargs: float) -> list["Set"]: ...
 
-        Returns
-        -------
-        list
-        """
-
-    def partition(self, *ratios: float, **kwargs):
+    def partition(self, *ratios: float, **kwargs: float) -> list["Set"]:
         """
         Partition the set into multiple sets.
 
@@ -135,21 +113,29 @@ class Set:
         ------
         ValueError
         """
-        ratios = (*ratios, *kwargs.values())
-        if not ratios:
-            ratios = (0.8, 0.2)
-        if sum(ratios) != 1:
+        all_ratios = list(ratios) + list(kwargs.values())
+        if not all_ratios:
+            all_ratios = [0.8, 0.2]
+        if abs(sum(all_ratios) - 1.0) > 1e-9:
             raise ValueError("The sum of the ratios must be 1.")
-        sizes = [int(ratio * self.inputs.shape[0]) for ratio in ratios]
-        return [
-            Set(
-                self.inputs[sum(sizes[:i]) : sum(sizes[: i + 1])],
-                self.expected[sum(sizes[:i]) : sum(sizes[: i + 1])],
-            )
-            for i, _ in enumerate(sizes)
-        ]
 
-    def batches(self, batch_size: int):
+        sizes = [int(ratio * self.inputs.shape[0]) for ratio in all_ratios]
+        # Adjust last size to account for rounding errors
+        sizes[-1] = self.inputs.shape[0] - sum(sizes[:-1])
+
+        results = []
+        current = 0
+        for size in sizes:
+            results.append(
+                Set(
+                    self.inputs[current : current + size],
+                    self.expected[current : current + size],
+                ),
+            )
+            current += size
+        return results
+
+    def batches(self, batch_size: int) -> typing.Iterator["Set"]:
         """
         Iterate over the set in batches.
 
@@ -168,16 +154,16 @@ class Set:
                 self.expected[i : i + batch_size],
             )
 
-    def __iter__(self):
+    def __iter__(self) -> typing.Iterator[tuple[t.Tensor, t.Tensor]]:
         """Iterate over the set"""
-        for i in self.permutation:
+        for i in range(len(self)):
             yield (self.inputs[i], self.expected[i])
 
-    def __len__(self):
+    def __len__(self) -> int:
         """The length of the set"""
         return self.inputs.shape[0]
 
-    def __getitem__(self, index):
+    def __getitem__(self, index: int | slice | t.Array1D) -> "Set":
         """
         Get an item from the set
 
@@ -187,7 +173,7 @@ class Set:
         """
         return Set(inputs=self.inputs[index], expected=self.expected[index])
 
-    def __setitem__(self, index, value):
+    def __setitem__(self, index: typing.Any, value: tuple[t.Tensor, t.Tensor]) -> None:
         """
         Set an item in the set
 
@@ -198,12 +184,12 @@ class Set:
         """
         self.inputs[index], self.expected[index] = value
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """The representation of the set"""
         return f"Set({len(self)} elements)"
 
     @classmethod
-    def empty(cls):
+    def empty(cls) -> "Set":
         """
         An empty set
 
@@ -211,4 +197,4 @@ class Set:
         ----------
         cls
         """
-        return cls(np.empty(0), np.empty(0))
+        return cls(np.empty((0, 0)), np.empty((0, 0)))

@@ -39,9 +39,9 @@ class Accuracy(Metric):
             expected = np.atleast_2d(expected)
 
         # We assume classification and take the argmax
-        p_idx = np.argmax(predicted, axis=1)
-        e_idx = np.argmax(expected, axis=1)
-        return np.mean(p_idx == e_idx).item()
+        p_idx: t.Tensor = np.argmax(predicted, axis=1)
+        e_idx: t.Tensor = np.argmax(expected, axis=1)
+        return float(np.mean(p_idx == e_idx))
 
 
 class Precision(Metric):
@@ -53,18 +53,18 @@ class Precision(Metric):
         if expected.ndim == 1:
             expected = np.atleast_2d(expected)
 
-        p_idx = np.argmax(predicted, axis=1)
-        e_idx = np.argmax(expected, axis=1)
-        classes = np.unique(e_idx)
-        precisions = []
+        p_idx: t.Tensor = np.argmax(predicted, axis=1)
+        e_idx: t.Tensor = np.argmax(expected, axis=1)
+        classes: t.Tensor = np.unique(e_idx)
+        precisions: list[float] = []
         for c in classes:
-            tp = np.sum((p_idx == c) & (e_idx == c))
-            fp = np.sum((p_idx == c) & (e_idx != c))
+            tp: float = float(np.sum((p_idx == c) & (e_idx == c)))
+            fp: float = float(np.sum((p_idx == c) & (e_idx != c)))
             if tp + fp == 0:
                 precisions.append(0.0)
             else:
                 precisions.append(tp / (tp + fp))
-        return np.mean(precisions).item() if precisions else 0.0
+        return float(np.mean(precisions)) if precisions else 0.0
 
 
 class Recall(Metric):
@@ -76,15 +76,15 @@ class Recall(Metric):
         if expected.ndim == 1:
             expected = np.atleast_2d(expected)
 
-        p_idx = np.argmax(predicted, axis=1)
-        e_idx = np.argmax(expected, axis=1)
-        classes = np.unique(e_idx)
-        recalls = []
+        p_idx: t.Tensor = np.argmax(predicted, axis=1)
+        e_idx: t.Tensor = np.argmax(expected, axis=1)
+        classes: t.Tensor = np.unique(e_idx)
+        recalls: list[float] = []
         for c in classes:
-            tp = np.sum((p_idx == c) & (e_idx == c))
-            fn = np.sum((p_idx != c) & (e_idx == c))
+            tp: float = float(np.sum((p_idx == c) & (e_idx == c)))
+            fn: float = float(np.sum((p_idx != c) & (e_idx == c)))
             if tp + fn == 0:
                 recalls.append(0.0)
             else:
                 recalls.append(tp / (tp + fn))
-        return np.mean(recalls).item() if recalls else 0.0
+        return float(np.mean(recalls)) if recalls else 0.0

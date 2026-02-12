@@ -1,31 +1,36 @@
-import typing
+from collections.abc import Callable
+from typing import TypeAlias, TypeVar
 
-import numpy
+import numpy as np
 import numpy.typing as npt
 
 from gymnasium.state import StateType
 
-T = typing.TypeVar("T")
+T = TypeVar("T")
 "A generic type"
-CallableParameter = typing.Callable[[StateType], T]
-"A callable parameter which changes its value in repect to the current state"
-AdaptiveParameter = typing.Union[T, CallableParameter[StateType, T]]
+
+CallableParameter: TypeAlias = Callable[[StateType], T]
+"A callable parameter which changes its value in respect to the current state"
+
+AdaptiveParameter: TypeAlias = T | CallableParameter[StateType, T]
 "A parameter which can change its value if needed"
-Number = typing.Union[int, float, numpy.number]
+
+Number: TypeAlias = int | float | np.number
 "Represents an arbitrary number"
-Scalar = Number
+
+Scalar: TypeAlias = Number
 "Represents an arbitrary number"
+
 # Arrays
-# Note: mypy doesn't like using chained assignements
-Vector = npt.NDArray[numpy.number]
-Tensor = Vector
-ScalarArray = Vector
-Array1D = Vector
-VectorArray = npt.NDArray[numpy.number]
-Array2D = VectorArray
-VectorArrayArray = npt.NDArray[numpy.number]
-Array3D = VectorArrayArray
-ArrayND = npt.NDArray[numpy.number]
+Vector: TypeAlias = npt.NDArray[np.float64]
+Tensor: TypeAlias = Vector
+ScalarArray: TypeAlias = Vector
+Array1D: TypeAlias = Vector
+VectorArray: TypeAlias = npt.NDArray[np.float64]
+Array2D: TypeAlias = VectorArray
+VectorArrayArray: TypeAlias = npt.NDArray[np.float64]
+Array3D: TypeAlias = VectorArrayArray
+ArrayND: TypeAlias = npt.NDArray[np.float64]
 
 # Constants
-EPSILON = 1e-256
+EPSILON: float = 1e-256

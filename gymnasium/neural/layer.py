@@ -20,7 +20,7 @@ from gymnasium.neural.states import TrainingState
 
 
 class Cache:
-    def __getattribute__(self, name: str):
+    def __getattribute__(self, name: str) -> typing.Any:
         """
         Parameters
         ----------
@@ -42,7 +42,12 @@ class Cache:
 class Layer(abc.ABC):
     """A layer of neurons in a neural network"""
 
-    def __init__(self, id: typing.Hashable = None, *args, **kwargs) -> None:
+    def __init__(
+        self,
+        id: typing.Hashable | None = None,
+        *args: typing.Any,
+        **kwargs: typing.Any,
+    ) -> None:
         """
         Parameters
         ----------
@@ -51,7 +56,7 @@ class Layer(abc.ABC):
         kwargs
         """
         super().__init__(*args, **kwargs)
-        self._id = id or uuid.uuid4()
+        self._id: typing.Hashable = id or uuid.uuid4()
 
     # @abc.abstractmethod
     def forward(self, inputs: t.Tensor) -> t.Tensor:
@@ -102,7 +107,7 @@ class Layer(abc.ABC):
         """
 
     @classmethod
-    def generate(cls, *args, **kwargs) -> "Layer":
+    def generate(cls, *args: typing.Any, **kwargs: typing.Any) -> "Layer":
         """
         Parameters
         ----------
@@ -117,7 +122,7 @@ class Layer(abc.ABC):
         return cls(*args, **kwargs)
 
     @property
-    def id(self):
+    def id(self) -> typing.Hashable:
         """
         Returns
         -------
@@ -129,7 +134,7 @@ class Layer(abc.ABC):
             self._id = uuid.uuid4()
             return self._id
 
-    def generate_id(self, id: typing.Hashable = None):
+    def generate_id(self, id: typing.Hashable | None = None) -> typing.Hashable:
         """
         Parameters
         ----------
@@ -146,9 +151,13 @@ class WeightedLayer(Layer):
 
     weights: t.Array2D
     biases: t.Array1D
-    _id: typing.Hashable = dataclasses.field(default=None, init=False, repr=False)
+    _id: typing.Hashable | None = dataclasses.field(
+        default=None,
+        init=False,
+        repr=False,
+    )
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # We don't call super().__init__ because Layer is not a dataclass
         # and we want to avoid issues with dataclass's own init.
         # The property `.id` will handle initialization if _id is None.
@@ -175,7 +184,7 @@ class WeightedLayer(Layer):
         -------
         Layer
         """
-        mu = 2 / num_inputs
+        mu: float = 2 / num_inputs
         return cls(
             weights=np.random.normal(mu, np.sqrt(mu), (num_inputs, num_outputs)),
             biases=np.zeros((num_outputs,)),

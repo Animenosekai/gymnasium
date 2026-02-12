@@ -9,7 +9,9 @@ import uuid
 class State:
     """The current state of the session"""
 
-    def __post_init__(self):
+    id: uuid.UUID = dataclasses.field(init=False)
+
+    def __post_init__(self) -> None:
         """After the state is initialized"""
         self.id = uuid.uuid4()
 

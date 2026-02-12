@@ -39,3 +39,6 @@ class Loss(Differentiable, abc.ABC):
         t.Tensor
             The derivative of the loss.
         """
+
+
+LossFunction = Loss

@@ -6,7 +6,6 @@ From https://towardsdatascience.com/over-fitting-and-regularization-64d16100f45c
 """
 
 import abc
-import typing
 
 from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.states import TrainingState
@@ -48,7 +47,8 @@ class Regularization(abc.ABC):
         """
         raise NotImplementedError
 
-    __call__ = bias
+    def __call__(self, state: TrainingState, layer: WeightedLayer) -> float:
+        return self.bias(state, layer)
 
 
-RegularizationMethod = typing.Union[Regularization, type[Regularization]]
+RegularizationMethod = type[Regularization] | Regularization

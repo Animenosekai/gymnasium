@@ -41,26 +41,21 @@ class Adam(Optimizer):
         current: t.Tensor,
         gradient: t.Tensor,
         state: TrainingState,
-    ):
+    ) -> t.Tensor:
         self.t += 1
-        try:
-            velocity = self.velocities[id]
-        except KeyError:
-            velocity = np.zeros_like(current)
-        try:
-            momentum = self.momentum[id]
-        except KeyError:
-            momentum = np.zeros_like(current)
-        learning_rate = self.learning_rate(state)
-        beta1 = self.beta1(state)
-        beta2 = self.beta2(state)
-        epsilon = self.epsilon(state)
+        velocity: t.Tensor = self.velocities.get(id, np.zeros_like(current))
+        momentum: t.Tensor = self.momentum.get(id, np.zeros_like(current))
+
+        learning_rate: float = self.learning_rate(state)
+        beta1: float = self.beta1(state)
+        beta2: float = self.beta2(state)
+        epsilon: float = self.epsilon(state)
 
         # iter
         momentum = beta1 * momentum + (1 - beta1) * gradient
-        momentum_t = momentum / (1 - beta1**self.t)
+        momentum_t: t.Tensor = momentum / (1 - beta1**self.t)
         velocity = beta2 * velocity + (1 - beta2) * gradient**2
-        velocity_t = velocity / (1 - beta2**self.t)
+        velocity_t: t.Tensor = velocity / (1 - beta2**self.t)
         # Update the cache
         self.velocities[id] = velocity
         self.momentum[id] = momentum

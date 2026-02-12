@@ -11,7 +11,7 @@ class DropoutCache(Cache):
     mask: t.Tensor
 
 
-def dropout(tensor: t.Tensor, probability=0.5):
+def dropout(tensor: t.Tensor, probability: float = 0.5) -> tuple[t.Tensor, t.Tensor]:
     """
     Zeros elements from a ``Tensor`` with a probability ``probability``.
 
@@ -21,9 +21,9 @@ def dropout(tensor: t.Tensor, probability=0.5):
     probability: default = 0.5
     """
     # Randomly generates number following a uniform distribution between [0, 1]
-    probabilities = np.random.uniform(low=0.0, high=1.0, size=tensor.shape)
+    probabilities: t.Tensor = np.random.uniform(low=0.0, high=1.0, size=tensor.shape)
     # Generate a mask of (0, 1). 0 means probabilities[index] > probability, 1 else.
-    mask = np.where(probabilities > probability, 0, 1)
+    mask: t.Tensor = np.where(probabilities > probability, 0, 1)
     # Applies the mask to the tensor to get the dropout (elementwise multiplication)
     return tensor * mask, mask
 
@@ -39,23 +39,23 @@ class Dropout(Layer):
     probability: float = 0.5
     cache: DropoutCache = dataclasses.field(default_factory=DropoutCache)
 
-    def forward(self, inputs):
+    def forward(self, inputs: t.Tensor) -> t.Tensor:
         """
         Parameters
         ----------
         inputs
         """
-        scale = 1 / (1 - self.probability) if self.probability < 1 else 0
+        scale: float = 1 / (1 - self.probability) if self.probability < 1 else 0
         output, mask = dropout(inputs, self.probability)
         self.cache.mask = mask
         return scale * output
 
     def backward(
         self,
-        errors,
+        errors: t.Tensor,
         state: TrainingState,
         optimizer: Optimizer,
-    ):
+    ) -> t.Tensor:
         """
         Parameters
         ----------
@@ -67,5 +67,5 @@ class Dropout(Layer):
         -------
         np.ndarray
         """
-        scale = 1 / (1 - self.probability) if self.probability < 1 else 0
+        scale: float = 1 / (1 - self.probability) if self.probability < 1 else 0
         return errors * self.cache.mask * scale
