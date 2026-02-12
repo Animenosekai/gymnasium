@@ -9,8 +9,8 @@ __repository__ = "https://github.com/Animenosekai/gymnasium"
 # Module
 __module__ = "gymnasium"
 __status__ = "Alpha"
-__year__ = 2026
+__year__ = 2025
 __license__ = "MIT License"
-__copyright__ = f"Copyright {__year__}, {__module__}"
+__copyright__ = f"Copyright {__year__}, {__author__}"
 # PEP 440 Compilant
 __version__ = "1.0rc1"

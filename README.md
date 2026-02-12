@@ -1,6 +1,102 @@
 # gymnasium
 
- A simple and straightforward machine learning framework
+A simple, lightweight, and fully-typed machine learning framework built from scratch with NumPy (and JAX support).
+
+## Features
+
+- **Pure Python & NumPy**: Core logic is implemented in NumPy for clarity and ease of installation.
+- **JAX Acceleration**: Optional JAX support for faster training on CPU, GPU, and TPU.
+- **Fully Typed**: Extensively typed with PEP 484/585/673/675, compatible with `mypy` and `pyright`.
+- **Modular Reporters**: Built-in support for multiple training reporters:
+  - `Rich`: Beautiful console progress bars and status updates.
+  - `Tqdm`: Classic progress bars for long-running tasks.
+  - `Matplotlib`: Real-time loss/accuracy plots.
+  - `Server (FastAPI)`: Remote monitoring via a web API.
+- **Built-in Metrics**: Accuracy, Precision, Recall, and more.
+- **Persistence**: Save and load models using standard `.npz` and `.json` formats.
+- **Datasets**: Easy-to-use loaders for datasets like MNIST.
+
+## Installation
+
+### Using uv (Recommended)
+
+```bash
+# Core only
+uv add gymnasium
+
+# With specific features
+uv add gymnasium[rich,tqdm,matplotlib,server,jax]
+
+# With all optional dependencies
+uv add gymnasium[all]
+```
+
+### Using pip
+
+```bash
+# Core only
+pip install gymnasium
+
+# With all reporters and JAX support
+pip install "gymnasium[all]"
+```
+
+## Quick Start
+
+```python
+from gymnasium import Network, load_mnist
+from gymnasium.neural.layers import Linear, ActivationLayer, Dropout
+from gymnasium.neural.activations import ReLU, Softmax
+from gymnasium.neural.optimizers import Adam
+from gymnasium.neural.losses import CategoricalCrossEntropy
+from gymnasium.neural.reports import TqdmReporter
+
+# Load data
+train_set, test_set = load_mnist("mnist/")
+
+# Define network
+network = Network(
+    layers=[
+        Linear(784, 128),
+        ActivationLayer(ReLU()),
+        Dropout(0.2),
+        Linear(128, 10),
+        ActivationLayer(Softmax())
+    ],
+    loss=CategoricalCrossEntropy(),
+    optimizer=Adam(learning_rate=0.001)
+)
+
+# Train with a reporter
+with TqdmReporter() as reporter:
+    network.train(
+        dataset=train_set,
+        epochs=10,
+        batch_size=32,
+        report=reporter
+    )
+
+# Save model
+network.dump("my_model.npz")
+```
+
+## Advanced Features
+
+### JAX Engine
+If `jax` and `jaxlib` are installed, Gymnasium will automatically use JAX for array operations (via `gymnasium.np`). You can force the backend by setting the `GYMNASIUM_BACKEND` environment variable.
+
+### Remote Monitoring
+Start a web server to monitor your training from anywhere:
+
+```python
+from gymnasium.neural.reports import ServerReporter
+
+# ... setup network ...
+
+with ServerReporter(host="127.0.0.1", port=8000) as reporter:
+    network.train(dataset=train_set, report=reporter)
+```
+Then visit `http://127.0.0.1:8000/state` to see the current training progress in JSON format.
 
 ## References
 

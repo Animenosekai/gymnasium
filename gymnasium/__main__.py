@@ -1,6 +1,6 @@
 import argparse
 
-from etiquette import __version__
+from gymnasium.__info__ import __version__
 
 
 def main() -> None:

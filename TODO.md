@@ -17,22 +17,22 @@
 
 - [x] Implement accuracy, recall, and precision metrics
 - [x] Implement model saving and loading
-- [ ] Implement server reporters
+- [x] Implement server reporters
 - [x] Implement matplotlib reporter
 - [x] Implement rich reporter
 - [x] Implement tqdm reporter
 - [x] Implement MNIST dataset loader
-- [ ] Populate gymnasium.py API
+- [x] Populate gymnasium.py API
 
 ## Project Identity & Cleanup
 
-- Update repository URL in gymnasium/__info__.py
-- Remove etiquette references in gymnasium/__main__.py
-- Fix typos like "macine larning"
-- Clean up binary artifacts and update .gitignore
-- Complete README.md and API docs
+- [x] Update repository URL in gymnasium/__info__.py
+- [x] Remove etiquette references in gymnasium/__main__.py
+- [x] Fix typos like "macine larning"
+- [x] Clean up binary artifacts and update .gitignore
+- [x] Complete README.md and API docs
 
 ## Testing
 
-- Add unit tests for layers and activations
-- Create MNIST training example
+- [ ] Add unit tests for layers and activations
+- [ ] Create MNIST training example
