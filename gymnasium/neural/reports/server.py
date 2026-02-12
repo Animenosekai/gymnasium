@@ -172,7 +172,7 @@ class ServerReporter(TrainingReport):
                 )
 
             p = Path(path_str)
-            if p.exists():
+            if p.exists():  # noqa: ASYNC240
                 return FileResponse(
                     p,
                     media_type="application/octet-stream",
