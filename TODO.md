@@ -17,7 +17,8 @@
 
 - [x] Implement accuracy, recall, and precision metrics
 - [x] Implement model saving and loading
-- [ ] Implement matplotlib and server reporters
+- [ ] Implement server reporters
+- [x] Implement matplotlib reporter
 - [x] Implement rich reporter
 - [x] Implement tqdm reporter
 - [x] Implement MNIST dataset loader
