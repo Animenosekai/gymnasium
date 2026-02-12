@@ -1,4 +1,4 @@
-"""Stochastic Gradient Descent is a popular optimizer for machine learning purposes."""
+"""Stochastic Gradient Descent optimizer."""
 
 import typing
 
@@ -9,15 +9,22 @@ from gymnasium.neural.states.training import TrainingState, constant
 
 
 class SGD(Optimizer):
+    """Stochastic Gradient Descent optimizer."""
+
     def __init__(
         self,
         learning_rate: t.AdaptiveParameter[float, TrainingState] = 0.01,
         momentum: t.AdaptiveParameter[float, TrainingState] = 0.0,
     ) -> None:
-        """Parameters
+        """
+        Initialize the SGD optimizer.
+
+        Parameters
         ----------
-        learning_rate: t.AdaptiveParameter, default = 0.01
-        momentum: t.AdaptiveParameter, default = 0.0
+        learning_rate : t.AdaptiveParameter, default = 0.01
+            The learning rate.
+        momentum : t.AdaptiveParameter, default = 0.0
+            The momentum parameter.
 
         """
         self.learning_rate = (
@@ -33,16 +40,24 @@ class SGD(Optimizer):
         gradient: t.Tensor,
         state: TrainingState,
     ) -> t.Tensor:
-        """Parameters
+        """
+        Perform SGD update rules.
+
+        Parameters
         ----------
-        id: Hashable
-        current: t.Tensor
-        gradient: t.Tensor
-        state: TrainingState
+        id : typing.Hashable
+            A unique identifier for the parameter.
+        current : t.Tensor
+            The current parameter values.
+        gradient : t.Tensor
+            The gradient of the loss with respect to the parameter.
+        state : TrainingState
+            The current training state.
 
         Returns
         -------
         t.Tensor
+            The updated values.
 
         """
         try:

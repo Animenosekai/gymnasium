@@ -1,3 +1,10 @@
+"""
+The Error Function (erf) implementation.
+
+This module provides a numerical approximation of the error function
+based on formula 7.1.26 from the Handbook of Mathematical Functions.
+"""
+
 from gymnasium import np
 from gymnasium import typed as t
 
@@ -10,15 +17,20 @@ P = 0.3275911
 
 
 def erf(x: t.Tensor) -> t.Tensor:
-    """From Handbook of Mathematical Functions, formula 7.1.26
+    """
+    Approximate the error function.
+
+    Based on Handbook of Mathematical Functions, formula 7.1.26.
 
     Parameters
     ----------
-    x: t.Tensor
+    x : t.Tensor
+        The input values.
 
     Returns
     -------
     t.Tensor
+        The error function results.
 
     """
     # save the sign of x

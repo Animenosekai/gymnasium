@@ -1,9 +1,4 @@
-"""What is a layer?
-================
-A layer is a collection of neurons. The inputs to a layer are passed as
-inputs to each neuron in the layer. The outputs of the neurons in the layer
-are the outputs of the layer.
-"""
+"""Layer base classes and utilities."""
 
 import abc
 import dataclasses
@@ -12,26 +7,39 @@ import uuid
 
 from gymnasium import np
 from gymnasium import typed as t
-
-# from gymnasium.neural.activations import ActivationFunction, Identity
 from gymnasium.neural.optimizer import Optimizer
-from gymnasium.neural.states import TrainingState
+from gymnasium.neural.states.training import TrainingState
 
 
 class Cache:
+    """A cache object for storing intermediate values during forward pass."""
+
     def __getattribute__(self, name: str) -> typing.Any:
-        """Parameters
+        """
+        Get an attribute from the cache.
+
+        Parameters
         ----------
-        name: str
+        name : str
+            The name of the attribute to get.
+
+        Returns
+        -------
+        typing.Any
+            The value of the attribute.
 
         Raises
         ------
         AttributeError
+            If the attribute is not found.
 
         """
         data = super().__getattribute__(name)
         if data is None:
-            msg = f"Cache has no attribute '{name}'. Did you forget to call `forward`? Are you asking for the same attribute twice?"
+            msg = (
+                f"Cache has no attribute '{name}'. Did you forget to call `forward`? "
+                "Are you asking for the same attribute twice?"
+            )
             raise AttributeError(
                 msg,
             )
@@ -40,7 +48,7 @@ class Cache:
 
 
 class Layer(abc.ABC):
-    """A layer of neurons in a neural network"""
+    """A layer of neurons in a neural network."""
 
     def __init__(
         self,
@@ -48,11 +56,17 @@ class Layer(abc.ABC):
         *args: typing.Any,
         **kwargs: typing.Any,
     ) -> None:
-        """Parameters
+        """
+        Initialize the layer.
+
+        Parameters
         ----------
-        id: Hashable, default = None
-        args
-        kwargs
+        id : typing.Hashable | None, default = None
+            The unique identifier for the layer.
+        *args : typing.Any
+            Positional arguments.
+        **kwargs : typing.Any
+            Keyword arguments.
 
         """
         super().__init__(*args, **kwargs)
@@ -60,34 +74,35 @@ class Layer(abc.ABC):
 
     @abc.abstractmethod
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """Compute the output of the layer.
+        """
+        Compute the output of the layer.
 
         Parameters
         ----------
-        inputs: t.Tensor
+        inputs : t.Tensor
             The input to the layer. Each input is a vector of different features.
 
         Returns
         -------
         t.Tensor
-        t.Vector
-        np.ndarray
             The output of the layer.
 
         """
         raise NotImplementedError
 
     def __call__(self, inputs: t.Tensor) -> t.Tensor:
-        """Compute the output of the layer.
+        """
+        Compute the output of the layer.
 
         Parameters
         ----------
-        inputs: t.Tensor
+        inputs : t.Tensor
             The input to the layer.
 
         Returns
         -------
         t.Tensor
+            The output of the layer.
 
         """
         return self.forward(inputs)
@@ -99,43 +114,48 @@ class Layer(abc.ABC):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Vector:
-        """Parameters
+        """
+        Compute the backward pass of the layer.
+
+        Parameters
         ----------
-        errors: t.Vector
+        errors : t.Vector
             The error of the layer.
-        state: TrainingState
+        state : TrainingState
             The current training state.
-        optimizer: Optimizer
+        optimizer : Optimizer
             The optimizer used to update the parameters.
 
         Returns
         -------
         t.Vector
+            The error gradient for the previous layer.
 
         """
 
     @classmethod
     def generate(cls, *args: typing.Any, **kwargs: typing.Any) -> "Layer":
-        """Parameters
+        """
+        Generate a layer.
+
+        Parameters
         ----------
-        cls
-        args
-        kwargs
+        *args : typing.Any
+            Positional arguments.
+        **kwargs : typing.Any
+            Keyword arguments.
 
         Returns
         -------
         Layer
+            The generated layer.
 
         """
         return cls(*args, **kwargs)
 
     @property
     def id(self) -> typing.Hashable:
-        """Returns
-        -------
-        Hashable
-
-        """
+        """Return the layer's ID."""
         try:
             return self.id_val
         except AttributeError:
@@ -143,9 +163,18 @@ class Layer(abc.ABC):
             return self.id_val
 
     def generate_id(self, id: typing.Hashable | None = None) -> typing.Hashable:
-        """Parameters
+        """
+        Generate a modified ID.
+
+        Parameters
         ----------
-        id: Hashable, default = None
+        id : typing.Hashable | None, default = None
+            The ID to append to the layer's ID.
+
+        Returns
+        -------
+        typing.Hashable
+            The generated ID.
 
         """
         if id:
@@ -155,10 +184,10 @@ class Layer(abc.ABC):
 
 @dataclasses.dataclass
 class WeightedLayer(Layer):
-    """A layer with weights"""
+    """A layer with weights."""
 
-    weights: t.Array2D
-    biases: t.Array1D
+    weights: t.Tensor
+    biases: t.Vector
     id_val: typing.Hashable | None = dataclasses.field(
         default=None,
         init=False,
@@ -166,35 +195,35 @@ class WeightedLayer(Layer):
     )
 
     def __post_init__(self) -> None:
+        """Initialize the weighted layer."""
         # We don't call super().__init__ because Layer is not a dataclass
         # and we want to avoid issues with dataclass's own init.
         # The property `.id` will handle initialization if _id is None.
-        pass
 
     @classmethod
     def generate(
         cls,
         num_inputs: int,
         num_outputs: int,
-        # activation: ActivationFunction = Identity,
     ) -> "Layer":
-        """Parameters
+        """
+        Generate a weighted layer.
+
+        Parameters
         ----------
-        cls
-        num_inputs: int
-        num_outputs: int
-        activation: ActivationFunction
-        args
-        kwargs
+        num_inputs : int
+            The number of input features.
+        num_outputs : int
+            The number of output features.
 
         Returns
         -------
         Layer
+            The generated layer.
 
         """
         mu: float = 2 / num_inputs
         return cls(
             weights=np.random.normal(mu, np.sqrt(mu), (num_inputs, num_outputs)),
             biases=np.zeros((num_outputs,)),
-            # activation=activation,
         )

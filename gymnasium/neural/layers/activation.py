@@ -1,3 +1,5 @@
+"""Activation layer implementation."""
+
 import dataclasses
 
 from gymnasium import typed as t
@@ -8,24 +10,31 @@ from gymnasium.neural.states.training import TrainingState
 
 
 class ActivationCache(Cache):
+    """Cache for the activation layer."""
+
     inputs: t.Tensor
 
 
 @dataclasses.dataclass
 class ActivationLayer(Layer):
-    """An activation layer"""
+    """An activation layer."""
 
     activation: ActivationFunction
     cache: ActivationCache = dataclasses.field(default_factory=ActivationCache)
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """Parameters
+        """
+        Perform the forward pass.
+
+        Parameters
         ----------
-        inputs: t.Tensor
+        inputs : t.Tensor
+            The input tensor.
 
         Returns
         -------
         t.Tensor
+            The output tensor.
 
         """
         self.cache.inputs = inputs
@@ -37,15 +46,22 @@ class ActivationLayer(Layer):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Tensor:
-        """Parameters
+        """
+        Perform the backward pass.
+
+        Parameters
         ----------
-        errors: t.Tensor
-        state: TrainingState
-        optimizer: Optimizer
+        errors : t.Tensor
+            The error tensor from the next layer.
+        state : TrainingState
+            The current training state.
+        optimizer : Optimizer
+            The optimizer to use for updates.
 
         Returns
         -------
         t.Tensor
+            The error tensor for the previous layer.
 
         """
         inputs: t.Tensor = self.cache.inputs

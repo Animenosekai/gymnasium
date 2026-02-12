@@ -1,3 +1,10 @@
+"""
+Training state module.
+
+This module defines the classes and utilities for tracking the state of a
+training session, including hyperparameters and training data.
+"""
+
 import dataclasses
 
 from gymnasium import typed as t
@@ -15,29 +22,35 @@ class Hyper:
     learning_rate: t.CallableParameter["TrainingState", float] | None = None
 
 
-def constant(value: t.T):
-    """A constant function.
+def constant(value: t.T) -> t.CallableParameter["TrainingState", t.T]:
+    """
+    Create a constant adaptive parameter.
 
     Parameters
     ----------
-    value: T
+    value : T
+        The constant value to return.
 
     Returns
     -------
-    AdaptiveParameter
+    CallableParameter[TrainingState, T]
+        A function that returns the constant value.
 
     """
 
-    def constant_parameter(state: TrainingState) -> t.T:
-        """The constant function
+    def constant_parameter(state: "TrainingState") -> t.T:
+        """
+        Return the constant value.
 
         Parameters
         ----------
-        state: S | StateType | TrainingState
+        state : TrainingState
+            The training state (ignored).
 
         Returns
         -------
         T
+            The constant value.
 
         """
         return value
@@ -53,7 +66,8 @@ class HyperProxy:
 
     @property
     def batch_size(self) -> int:
-        """The batch size
+        """
+        The batch size
 
         Returns
         -------
@@ -64,10 +78,17 @@ class HyperProxy:
             return 0
         return self.state.hyper_config.batch_size(self.state)
 
-    def set_batch_size(self, value) -> None:
-        """Parameters
+    def set_batch_size(
+        self,
+        value: int | t.CallableParameter["TrainingState", int],
+    ) -> None:
+        """
+        Set the batch size.
+
+        Parameters
         ----------
-        value
+        value : int | CallableParameter[TrainingState, int]
+            The new batch size or a function to compute it.
 
         """
         if not callable(value):
@@ -77,21 +98,22 @@ class HyperProxy:
 
     @property
     def epochs(self) -> int:
-        """The number of epochs
-
-        Returns
-        -------
-        int
-
-        """
+        """Return the number of epochs."""
         if not self.state.hyper_config.epochs:
             return 0
         return self.state.hyper_config.epochs(self.state)
 
-    def set_epochs(self, value) -> None:
-        """Parameters
+    def set_epochs(
+        self,
+        value: int | t.CallableParameter["TrainingState", int],
+    ) -> None:
+        """
+        Set the number of epochs.
+
+        Parameters
         ----------
-        value
+        value : int | CallableParameter[TrainingState, int]
+            The new epoch count or a function to compute it.
 
         """
         if not callable(value):
@@ -101,21 +123,22 @@ class HyperProxy:
 
     @property
     def learning_rate(self) -> float:
-        """The learning rate
-
-        Returns
-        -------
-        float
-
-        """
+        """Return the learning rate."""
         if not self.state.hyper_config.learning_rate:
             return 0
         return self.state.hyper_config.learning_rate(self.state)
 
-    def set_learning_rate(self, value) -> None:
-        """Parameters
+    def set_learning_rate(
+        self,
+        value: float | t.CallableParameter["TrainingState", float],
+    ) -> None:
+        """
+        Set the learning rate.
+
+        Parameters
         ----------
-        value
+        value : float | CallableParameter[TrainingState, float]
+            The new learning rate or a function to compute it.
 
         """
         if not callable(value):
@@ -126,6 +149,8 @@ class HyperProxy:
 
 @dataclasses.dataclass
 class TrainingSets:
+    """A container for training and validation datasets."""
+
     training: Set = dataclasses.field(default_factory=Set.empty)
     validation: Set = dataclasses.field(default_factory=Set.empty)
 
@@ -149,7 +174,8 @@ class TrainingState(State):
 
     @property
     def hyper(self) -> HyperProxy:
-        """The hyperparameters for the training session
+        """
+        The hyperparameters for the training session
 
         Returns
         -------

@@ -7,13 +7,9 @@ import typing
 class CalculusError(Exception):
     """Base class for calculus errors."""
 
-    pass
 
-
-class NonDifferentiableError(CalculusError):
+class DifferentiationError(CalculusError):
     """Error raised when a function is not differentiable at a given point."""
-
-    pass
 
 
 NonDifferentiable = NonDifferentiableError
@@ -24,7 +20,8 @@ class Function(abc.ABC):
 
     @abc.abstractmethod
     def compute(self, *args: typing.Any, **kwargs: typing.Any) -> typing.Any:
-        """Compute the function value.
+        """
+        Compute the function value.
 
         Parameters
         ----------
@@ -42,7 +39,8 @@ class Function(abc.ABC):
 
     @abc.abstractmethod
     def differentiate(self, *args: typing.Any, **kwargs: typing.Any) -> typing.Any:
-        """Differentiate the function.
+        """
+        Differentiate the function.
 
         Parameters
         ----------

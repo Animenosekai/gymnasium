@@ -1,5 +1,7 @@
 """This modules defines a ``Pooling`` layer. Usually such layer is used after a convolutional layer."""
 
+"""Pooling layers implementation."""
+
 import dataclasses
 
 from gymnasium import np
@@ -11,14 +13,20 @@ from gymnasium.neural.utils.transforms import column_to_image, image_to_column
 
 
 class PoolingCache(Cache):
+    """Cache for the pooling layer."""
+
     inputs: t.Tensor
     argmax: t.Tensor
 
 
 @dataclasses.dataclass
 class MaxPooling2D(Layer):
-    """A ``Pooling`` layer extract features from a multi dimensional ``Tensor`` and map them into another one.
-    This extraction is used to decrease the dimension of the input, and often used after a convolutional layer.
+    """
+    Max pooling 2D layer.
+
+    A ``Pooling`` layer extract features from a multi dimensional ``Tensor`` and
+    map them into another one. This extraction is used to decrease the dimension
+    of the input, and often used after a convolutional layer.
     """
 
     pool_size: tuple[int, int]
@@ -26,12 +34,19 @@ class MaxPooling2D(Layer):
     pad: int = 0
     cache: PoolingCache = dataclasses.field(default_factory=PoolingCache)
 
-    def forward(self, inputs: t.Tensor):
-        """Forward pass.
+    def forward(self, inputs: t.Tensor) -> t.Tensor:
+        """
+        Perform the forward pass.
 
         Parameters
         ----------
-        inputs: t.Tensor
+        inputs : t.Tensor
+            The input tensor.
+
+        Returns
+        -------
+        t.Tensor
+            The output tensor.
 
         """
         n, c, h, w = inputs.shape
@@ -54,12 +69,28 @@ class MaxPooling2D(Layer):
         self.cache.argmax = argmax
         return out
 
-    def backward(self, errors, state: TrainingState, optimizer: Optimizer):
-        """Parameters
+    def backward(
+        self,
+        errors: t.Tensor,
+        state: TrainingState,
+        optimizer: Optimizer,
+    ) -> t.Tensor:
+        """
+        Perform the backward pass.
+
+        Parameters
         ----------
-        errors
-        state: TrainingState
-        optimizer: Optimizer
+        errors : t.Tensor
+            The error tensor from the next layer.
+        state : TrainingState
+            The current training state.
+        optimizer : Optimizer
+            The optimizer to use for updates.
+
+        Returns
+        -------
+        t.Tensor
+            The error tensor for the previous layer.
 
         """
         errors = errors.transpose(0, 2, 3, 1)
@@ -73,5 +104,9 @@ class MaxPooling2D(Layer):
         dmax = dmax.reshape((*errors.shape, pool_size))
         dcol = dmax.reshape(dmax.shape[0] * dmax.shape[1] * dmax.shape[2], -1)
         return column_to_image(
-            dcol, inputs.shape, *self.pool_size, self.stride, self.pad,
+            dcol,
+            inputs.shape,
+            *self.pool_size,
+            self.stride,
+            self.pad,
         )

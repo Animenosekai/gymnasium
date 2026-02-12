@@ -9,7 +9,8 @@ from gymnasium.neural.set import Set
 
 
 def load_idx(path: Path) -> t.Tensor:
-    """Load data from an IDX file.
+    """
+    Load data from an IDX file.
 
     Parameters
     ----------
@@ -38,7 +39,8 @@ def load_idx(path: Path) -> t.Tensor:
 
 
 def to_one_hot(labels: t.Tensor, num_classes: int = 10) -> t.Tensor:
-    """Convert labels to one-hot encoding.
+    """
+    Convert labels to one-hot encoding.
 
     Parameters
     ----------
@@ -64,7 +66,8 @@ def load_mnist(
     one_hot: bool = True,
     normalize: bool = True,
 ) -> tuple[Set, Set]:
-    """Load the MNIST dataset.
+    """
+    Load the MNIST dataset.
 
     Parameters
     ----------

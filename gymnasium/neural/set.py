@@ -1,4 +1,6 @@
-"""The set module
+"""
+The set module.
+
 This module contains the Set class which is used to store data for training and testing.
 """
 
@@ -11,6 +13,13 @@ from gymnasium import typed as t
 
 @dataclasses.dataclass
 class Set:
+    """
+    A data container for training and testing.
+
+    Holds input data and expected results, and supports shuffling, partitioning,
+    and batching.
+    """
+
     inputs: t.Tensor
     "The inputting data"
     expected: t.Tensor
@@ -18,7 +27,8 @@ class Set:
     permutation: t.Array1D = dataclasses.field(init=False)
 
     def __post_init__(self) -> None:
-        """After the set is initialized
+        """
+        After the set is initialized
 
         Raises
         ------
@@ -29,7 +39,8 @@ class Set:
         self.permutation = np.arange(self.inputs.shape[0])
 
     def validate(self) -> None:
-        """Validate the set
+        """
+        Validate the set
 
         Raises
         ------
@@ -45,7 +56,8 @@ class Set:
             )
 
     def reorder(self, permutation: t.Array1D) -> None:
-        """Reorder the data
+        """
+        Reorder the data
 
         Parameters
         ----------
@@ -99,18 +111,26 @@ class Set:
     def partition(self, *ratios: float, **kwargs: float) -> list["Set"]: ...
 
     def partition(self, *ratios: float, **kwargs: float) -> list["Set"]:
-        """Partition the set into multiple sets.
+        """
+        Partition the set into multiple sets.
 
         Parameters
         ----------
-        ratios: float, optional
+        *ratios : float
             The ratios of the partitions.
             By default, the training set is 80% of the data and the testing set is 20% of the data.
-        kwargs
+        **kwargs : float
+            Additional ratios as keyword arguments.
+
+        Returns
+        -------
+        list[Set]
+            A list of partitioned sets.
 
         Raises
         ------
         ValueError
+            If the sum of ratios is not equal to 1.
 
         """
         all_ratios = list(ratios) + list(kwargs.values())
@@ -137,7 +157,8 @@ class Set:
         return results
 
     def batches(self, batch_size: int) -> typing.Iterator["Set"]:
-        """Iterate over the set in batches.
+        """
+        Iterate over the set in batches.
 
         Parameters
         ----------
@@ -161,41 +182,40 @@ class Set:
             yield (self.inputs[i], self.expected[i])
 
     def __len__(self) -> int:
-        """The length of the set"""
+        """Return the length of the set."""
         return self.inputs.shape[0]
 
     def __getitem__(self, index: int | slice | t.Array1D) -> "Set":
-        """Get an item from the set
+        """
+        Get an item from the set.
 
         Parameters
         ----------
-        index
+        index : int | slice | np.ndarray
+            The index or slice to retrieve.
 
         """
         return Set(inputs=self.inputs[index], expected=self.expected[index])
 
     def __setitem__(self, index: typing.Any, value: tuple[t.Tensor, t.Tensor]) -> None:
-        """Set an item in the set
+        """
+        Set an item in the set.
 
         Parameters
         ----------
-        index
-        value
+        index : Any
+            The index to set.
+        value : tuple[t.Tensor, t.Tensor]
+            The new value (input, expected).
 
         """
         self.inputs[index], self.expected[index] = value
 
     def __repr__(self) -> str:
-        """The representation of the set"""
+        """Return the representation of the set."""
         return f"Set({len(self)} elements)"
 
     @classmethod
     def empty(cls) -> "Set":
-        """An empty set
-
-        Parameters
-        ----------
-        cls
-
-        """
+        """Return an empty set."""
         return cls(np.empty((0, 0)), np.empty((0, 0)))

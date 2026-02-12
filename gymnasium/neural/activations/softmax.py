@@ -4,7 +4,9 @@ from gymnasium.differentiable import Differentiable
 
 
 class Softmax(Differentiable):
-    """A softmax activation function
+    """
+    A softmax activation function
+
     - f(x_i) = exp(x_i) / sum(exp(x_j))
     - f'(x_i) = f(x_i) * (1 - f(x_i))
     """

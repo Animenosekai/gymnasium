@@ -1,4 +1,6 @@
-"""Matplotlib reporter"""
+"""Matplotlib reporter."""
+
+import typing
 
 try:
     import matplotlib.pyplot as plt
@@ -8,9 +10,11 @@ try:
     _HAS_MPL = True
 except ImportError:
     # Dummy classes for typing
-    class Figure: ...  # type: ignore
+    class Figure:
+        """Dummy Figure class."""
 
-    class Axes: ...  # type: ignore
+    class Axes:
+        """Dummy Axes class."""
 
     _HAS_MPL = False
 
@@ -22,6 +26,15 @@ class MatplotlibReporter(TrainingReport):
     """A reporter that uses `matplotlib` to plot the training progress."""
 
     def __init__(self, interactive: bool = True) -> None:
+        """
+        Initialize the matplotlib reporter.
+
+        Parameters
+        ----------
+        interactive : bool, default = True
+            Whether to use interactive mode.
+
+        """
         super().__init__()
         if not _HAS_MPL:
             msg = (
@@ -39,7 +52,16 @@ class MatplotlibReporter(TrainingReport):
         if self.interactive:
             plt.ion()
 
-    def handshake(self, state: TrainingState) -> None:  # type: ignore
+    def handshake(self, state: TrainingState) -> None:
+        """
+        Perform a handshake.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The current training state.
+
+        """
         super().handshake(state)
         self.fig, (self.ax_loss, self.ax_acc) = plt.subplots(1, 2, figsize=(12, 5))
         self.fig.suptitle("Training Progress (P: Pause, S: Save, Q: Stop)")
@@ -53,7 +75,7 @@ class MatplotlibReporter(TrainingReport):
         self.ax_acc.set_ylabel("Accuracy")
 
         # Key press events
-        def on_key(event) -> None:
+        def on_key(event: typing.Any) -> None:
             if event.key == "p":
                 state.pause = not state.pause
             elif event.key == "s":
@@ -66,6 +88,15 @@ class MatplotlibReporter(TrainingReport):
         plt.tight_layout()
 
     def new_accuracy(self, state: TrainingState) -> None:
+        """
+        Log a new accuracy.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The current training state.
+
+        """
         if self.ax_loss and self.ax_acc and state.losses and state.accuracies:
             epochs = list(range(1, len(state.losses) + 1))
 
@@ -99,7 +130,16 @@ class MatplotlibReporter(TrainingReport):
                 plt.draw()
                 plt.pause(0.01)
 
-    def end(self, state: TrainingState) -> None:  # type: ignore
+    def end(self, state: TrainingState) -> None:
+        """
+        Perform the end operations.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The current training state.
+
+        """
         super().end(state)
         if not self.interactive:
             plt.show()

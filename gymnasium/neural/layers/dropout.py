@@ -1,3 +1,5 @@
+"""Dropout layer implementation."""
+
 import dataclasses
 
 from gymnasium import np
@@ -8,16 +10,26 @@ from gymnasium.neural.states.training import TrainingState
 
 
 class DropoutCache(Cache):
+    """Cache for the dropout layer."""
+
     mask: t.Tensor
 
 
 def dropout(tensor: t.Tensor, probability: float = 0.5) -> tuple[t.Tensor, t.Tensor]:
-    """Zeros elements from a ``Tensor`` with a probability ``probability``.
+    """
+    Zero elements from a ``Tensor`` with a probability ``probability``.
 
     Parameters
     ----------
-    tensor: t.Tensor
-    probability: default = 0.5
+    tensor : t.Tensor
+        The input tensor.
+    probability : float, default = 0.5
+        The probability of zeroing an element.
+
+    Returns
+    -------
+    tuple[t.Tensor, t.Tensor]
+        The output tensor and the mask.
 
     """
     # Randomly generates number following a uniform distribution between [0, 1]
@@ -30,7 +42,9 @@ def dropout(tensor: t.Tensor, probability: float = 0.5) -> tuple[t.Tensor, t.Ten
 
 @dataclasses.dataclass
 class Dropout(Layer):
-    """Applies a ``dropout`` to an input ``Tensor`` with probability ``probability``.
+    """
+    Applies a ``dropout`` to an input ``Tensor`` with probability ``probability``.
+
     The effect of this layer is to zeros elements of the incoming tensors,
     and cancel some neighbours effect / interactions from one layer to another.
     """
@@ -39,9 +53,18 @@ class Dropout(Layer):
     cache: DropoutCache = dataclasses.field(default_factory=DropoutCache)
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """Parameters
+        """
+        Perform the forward pass.
+
+        Parameters
         ----------
-        inputs
+        inputs : t.Tensor
+            The input tensor.
+
+        Returns
+        -------
+        t.Tensor
+            The output tensor.
 
         """
         scale: float = 1 / (1 - self.probability) if self.probability < 1 else 0
@@ -55,15 +78,22 @@ class Dropout(Layer):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Tensor:
-        """Parameters
+        """
+        Perform the backward pass.
+
+        Parameters
         ----------
-        errors: np.ndarray
-        state: TrainingState
-        optimizer: Optimizer
+        errors : t.Tensor
+            The error tensor from the next layer.
+        state : TrainingState
+            The current training state.
+        optimizer : Optimizer
+            The optimizer to use for updates.
 
         Returns
         -------
-        np.ndarray
+        t.Tensor
+            The error tensor for the previous layer.
 
         """
         scale: float = 1 / (1 - self.probability) if self.probability < 1 else 0

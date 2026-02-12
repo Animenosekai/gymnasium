@@ -1,3 +1,5 @@
+"""Gymnasium: A simple and straightforward machine learning framework."""
+
 from .__info__ import __author__, __copyright__, __license__, __version__
 from .neural.layer import Layer
 from .neural.network import Network

@@ -1,3 +1,10 @@
+"""
+Transformation utility functions for convolutional layers.
+
+Provides image-to-column and column-to-image transformations to efficiently
+perform convolutions using matrix multiplication.
+"""
+
 from gymnasium import np
 from gymnasium import typed as t
 
@@ -8,25 +15,38 @@ def image_to_column(
     filter_w: int,
     stride: int = 1,
     pad: int = 0,
-):
-    """Parameters
+) -> t.Tensor:
+    """
+    Transform image data to a column matrix.
+
+    Parameters
     ----------
-    input_data: t.Tensor | t.Vector
-    filter_h: int
-    filter_w: int
-    stride: int, default = 1
-    pad: int, default = 0
+    input_data : t.Tensor
+        The input image data (N, C, H, W).
+    filter_h : int
+        The height of the filter/kernel.
+    filter_w : int
+        The width of the filter/kernel.
+    stride : int, optional
+        The stride of the convolution. Defaults to 1.
+    pad : int, optional
+        The padding applied to the image. Defaults to 0.
+
+    Returns
+    -------
+    t.Tensor
+        The column representation of the image data.
 
     Raises
     ------
     ValueError
+        If the convolution parameters are invalid.
 
     """
     # Extract the shape from one's image
     n, c, h, w = input_data.shape
     # Make sure that the convolution can be executed
-    # TODO: replace by a warning
-    if (h + 2 * pad - filter_h) % stride == 0 or (w + 2 * pad - filter_w) % stride == 0:
+    if (h + 2 * pad - filter_h) % stride != 0 or (w + 2 * pad - filter_w) % stride != 0:
         msg = "Invalid parameters"
         raise ValueError(msg)
     # Initialize the output dimensions
@@ -53,26 +73,40 @@ def column_to_image(
     filter_w: int,
     stride: int = 1,
     pad: int = 0,
-):
-    """Parameters
+) -> t.Tensor:
+    """
+    Transform a column matrix back to image data.
+
+    Parameters
     ----------
-    col: t.Tensor
-    input_shape: tuple
-    filter_h: int
-    filter_w: int
-    stride: int, default = 1
-    pad: int, default = 0
+    col : t.Tensor
+        The column matrix.
+    input_shape : tuple
+        The expected shape of the target image data (N, C, H, W).
+    filter_h : int
+        The height of the filter/kernel.
+    filter_w : int
+        The width of the filter/kernel.
+    stride : int, optional
+        The stride of the convolution. Defaults to 1.
+    pad : int, optional
+        The padding applied to the image. Defaults to 0.
+
+    Returns
+    -------
+    t.Tensor
+        The image data representation.
 
     Raises
     ------
     ValueError
+        If the convolution parameters are invalid.
 
     """
     # Extract the shape from one's image
     n, c, h, w = input_shape
     # Make sure that the convolution can be executed
-    # TODO: replace by a warning
-    if (h + 2 * pad - filter_h) % stride == 0 or (w + 2 * pad - filter_w) % stride == 0:
+    if (h + 2 * pad - filter_h) % stride != 0 or (w + 2 * pad - filter_w) % stride != 0:
         msg = "Invalid parameters"
         raise ValueError(msg)
     out_h = (h + 2 * pad - filter_h) // stride + 1

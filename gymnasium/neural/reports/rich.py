@@ -1,4 +1,4 @@
-"""Rich reporter"""
+"""Rich reporter."""
 
 import threading
 import typing
@@ -15,13 +15,17 @@ try:
     _HAS_RICH = True
 except ImportError:
     # We define dummy classes for type hinting if rich is not installed
-    class Console: ...
+    class Console:
+        """Dummy Console class."""
 
-    class Live: ...
+    class Live:
+        """Dummy Live class."""
 
-    class Progress: ...
+    class Progress:
+        """Dummy Progress class."""
 
-    class Table: ...
+    class Table:
+        """Dummy Table class."""
 
     _HAS_RICH = False
 
@@ -33,6 +37,15 @@ class RichReporter(TrainingReport):
     """A reporter that uses the `rich` library to display the training progress."""
 
     def __init__(self, console: Console | None = None) -> None:
+        """
+        Initialize the rich reporter.
+
+        Parameters
+        ----------
+        console : Console | None, default = None
+            The console to use for reporting.
+
+        """
         super().__init__()
         if not _HAS_RICH:
             msg = (
@@ -53,9 +66,17 @@ class RichReporter(TrainingReport):
         self._stop_event = threading.Event()
 
     def _listen_for_keys(self, state: TrainingState) -> None:
-        """A simple keyboard listener for the console.
+        """
+        Listen for keyboard input.
+
         Note: This is basic and might not catch all keys across all OSs,
         but provides a way to interact without heavy dependencies.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The current training state.
+
         """
         import sys
 
@@ -84,7 +105,16 @@ class RichReporter(TrainingReport):
             except EOFError:
                 break
 
-    def handshake(self, state: TrainingState) -> None:  # type: ignore
+    def handshake(self, state: TrainingState) -> None:
+        """
+        Perform a handshake.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         super().handshake(state)
         self.console.print(
             Panel(
@@ -116,14 +146,41 @@ class RichReporter(TrainingReport):
         ).start()
 
     def input_validation(self, state: TrainingState) -> None:
+        """
+        Log the start of input validation.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.console.print("[yellow]Validating input patterns...[/yellow]")
 
     def finished_input_validation(self, state: TrainingState) -> None:
+        """
+        Log the end of input validation.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.console.print("[green]Input patterns validated.[/green]")
         if self.overall_progress and self.epoch_task is not None:
             self.overall_progress.update(self.epoch_task, total=state.hyper.epochs)
 
     def new_epoch(self, state: TrainingState) -> None:
+        """
+        Log a new epoch.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         if self.overall_progress:
             description = f"Epoch {state.epoch}/{state.hyper.epochs}"
             self.overall_progress.update(
@@ -146,6 +203,15 @@ class RichReporter(TrainingReport):
             )
 
     def new_batch(self, state: TrainingState) -> None:
+        """
+        Log a new batch.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         if self.overall_progress and self.batch_task is not None:
             status = ""
             if state.pause:
@@ -160,9 +226,26 @@ class RichReporter(TrainingReport):
             )
 
     def new_loss(self, state: TrainingState) -> None:
-        pass
+        """
+        Log a new loss.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
 
     def new_accuracy(self, state: TrainingState) -> None:
+        """
+        Log a new accuracy.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         if state.epoch % 1 == 0:  # Report every epoch
             loss = state.losses[-1] if state.losses else float("nan")
             acc = state.accuracies[-1] if state.accuracies else float("nan")
@@ -183,7 +266,16 @@ class RichReporter(TrainingReport):
                 # For simplicity, we just print above the progress bars
                 self.live.console.print(table)
 
-    def end(self, state: TrainingState) -> None:  # type: ignore
+    def end(self, state: TrainingState) -> None:
+        """
+        Perform the end operations.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self._stop_event.set()
         if self.live:
             if self.overall_progress and self.epoch_task is not None:

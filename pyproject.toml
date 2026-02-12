@@ -96,9 +96,12 @@ warn_unreachable = true
 warn_incomplete_stub = true
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "B", "I", "N", "UP", "PL", "SLF", "RSE", "RET", "SIM", "ARG", "T20", "PIE", "PT", "S", "C4", "ISC", "TID", "FLY", "PERF", "FURB", "RUF", "D", "ANN", "TD", "FIX", "COM", "PTH"]
+select = ["ALL", "D212"]
+
 ignore = [
+    "ANN101", # Missing type annotation for self in method
     "D400",    # First line should end with a period
+    "D212", # Multi-line docstring summary should start at the second line
     "D415",    # First line should end with a period, question mark, or exclamation point
     "ERA001",  # commented-out-code
     "PLR0913", # too-many-arguments

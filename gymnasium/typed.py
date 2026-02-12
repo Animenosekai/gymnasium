@@ -1,3 +1,10 @@
+"""
+Type definitions for the Gymnasium framework.
+
+This module provides centralized type aliases for numerical tensors,
+adaptive parameters, and other common types used across the codebase.
+"""
+
 from collections.abc import Callable
 from typing import TypeAlias, TypeVar
 

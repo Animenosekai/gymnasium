@@ -1,3 +1,12 @@
+"""
+The NumPy/JAX abstraction layer.
+
+This module provides a unified interface for numerical operations,
+preferring JAX if available for operations like `grad` and `jit`,
+otherwise falling back to NumPy.
+"""
+
+import typing
 from typing import NoReturn
 
 try:
@@ -12,16 +21,24 @@ except ImportError:
 
     JAX = False
 
-    def grad(*args, **kwargs) -> NoReturn:  # type: ignore
-        """Parameters
+    def grad(
+        *args: typing.Any,
+        **kwargs: typing.Any,
+    ) -> NoReturn:
+        """
+        Raise error as grad function requires JAX.
+
+        Parameters
         ----------
+        *args : Any
+            Positional arguments.
+        **kwargs : Any
+            Keyword arguments.
 
-        Args:
-        kwargs
-
-        Raises:
+        Raises
         ------
         NotImplementedError
+            Always raised when JAX is not available.
 
         """
         msg = "The `grad` function requires JAX."
@@ -31,10 +48,19 @@ except ImportError:
 
     JIT_WARNING_SHOWED = False
 
-    def jit(func):  # type: ignore
-        """Parameters
+    def jit(func: typing.Callable) -> typing.Callable:
+        """
+        Skip JIT compilation as it requires JAX.
+
+        Parameters
         ----------
-        func
+        func : Callable
+            The function to (not) compile.
+
+        Returns
+        -------
+        Callable
+            The original function.
 
         """
         global JIT_WARNING_SHOWED

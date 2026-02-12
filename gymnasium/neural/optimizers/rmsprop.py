@@ -1,6 +1,4 @@
-"""Uses the RMSProp update rule, which uses a moving average of squared gradient values to set adaptive per-parameter
-learning rates.
-"""
+"""RMSProp optimizer."""
 
 import typing
 
@@ -11,17 +9,30 @@ from gymnasium.neural.states.training import TrainingState, constant
 
 
 class RMSProp(Optimizer):
+    """
+    RMSProp optimizer.
+
+    Uses the RMSProp update rule, which uses a moving average of squared gradient
+    values to set adaptive per-parameter learning rates.
+    """
+
     def __init__(
         self,
         learning_rate: t.AdaptiveParameter[float, TrainingState] = 0.01,
         decay: t.AdaptiveParameter[float, TrainingState] = 0.99,
         epsilon: t.AdaptiveParameter[float, TrainingState] = 1e-08,
     ) -> None:
-        """Parameters
+        """
+        Initialize the RMSProp optimizer.
+
+        Parameters
         ----------
-        learning_rate: t.AdaptiveParameter, default = 0.01
-        decay: t.AdaptiveParameter, default = 0.99
-        epsilon: t.AdaptiveParameter, default = 1e-08
+        learning_rate : t.AdaptiveParameter, default = 0.01
+            The learning rate.
+        decay : t.AdaptiveParameter, default = 0.99
+            The decay parameter.
+        epsilon : t.AdaptiveParameter, default = 1e-08
+            The epsilon parameter.
 
         """
         self.learning_rate = (
@@ -38,16 +49,24 @@ class RMSProp(Optimizer):
         gradient: t.Tensor,
         state: TrainingState,
     ) -> t.Tensor:
-        """Parameters
+        """
+        Perform RMSProp update rules.
+
+        Parameters
         ----------
-        id: Hashable
-        current: t.Tensor
-        gradient: t.Tensor
-        state: TrainingState
+        id : typing.Hashable
+            A unique identifier for the parameter.
+        current : t.Tensor
+            The current parameter values.
+        gradient : t.Tensor
+            The gradient of the loss with respect to the parameter.
+        state : TrainingState
+            The current training state.
 
         Returns
         -------
         t.Tensor
+            The updated values.
 
         """
         try:

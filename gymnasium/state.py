@@ -16,9 +16,13 @@ class State:
         self.id = uuid.uuid4()
 
     def __hash__(self) -> int:
-        """Returns
+        """
+        Return the hash of the state based on its unique identifier.
+
+        Returns
         -------
         int
+            The hash value.
 
         """
         return hash(self.id)

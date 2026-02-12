@@ -1,3 +1,5 @@
+"""Adam optimizer."""
+
 import typing
 
 from gymnasium import np
@@ -7,7 +9,10 @@ from gymnasium.neural.states.training import TrainingState, constant
 
 
 class Adam(Optimizer):
-    """Uses the Adam update rule, which incorporates moving averages of both the
+    """
+    Adam optimizer.
+
+    Uses the Adam update rule, which incorporates moving averages of both the
     gradient and its square and a bias correction term.
     """
 
@@ -18,10 +23,19 @@ class Adam(Optimizer):
         beta2: t.AdaptiveParameter[float, TrainingState] = 0.999,
         epsilon: t.AdaptiveParameter[float, TrainingState] = 1e-08,
     ) -> None:
-        """Parameters
+        """
+        Initialize the Adam optimizer.
+
+        Parameters
         ----------
-        learning_rate: t.AdaptiveParameter, default = 0.01
-        beta1: t.AdaptiveParameter, default = 0.9
+        learning_rate : t.AdaptiveParameter, default = 0.01
+            The learning rate.
+        beta1 : t.AdaptiveParameter, default = 0.9
+            The beta1 parameter.
+        beta2 : t.AdaptiveParameter, default = 0.999
+            The beta2 parameter.
+        epsilon : t.AdaptiveParameter, default = 1e-08
+            The epsilon parameter.
 
         """
         self.learning_rate = (
@@ -41,6 +55,26 @@ class Adam(Optimizer):
         gradient: t.Tensor,
         state: TrainingState,
     ) -> t.Tensor:
+        """
+        Perform Adam update rules.
+
+        Parameters
+        ----------
+        id : typing.Hashable
+            A unique identifier for the parameter.
+        current : t.Tensor
+            The current parameter values.
+        gradient : t.Tensor
+            The gradient of the loss with respect to the parameter.
+        state : TrainingState
+            The current training state.
+
+        Returns
+        -------
+        t.Tensor
+            The updated values.
+
+        """
         self.t += 1
         velocity: t.Tensor = self.velocities.get(id, np.zeros_like(current))
         momentum: t.Tensor = self.momentum.get(id, np.zeros_like(current))

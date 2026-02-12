@@ -1,3 +1,5 @@
+"""Neural network class."""
+
 import importlib
 import io
 import json
@@ -15,39 +17,38 @@ from gymnasium.neural.optimizers import Adam
 from gymnasium.neural.regularizations import Disabled, RegularizationMethod
 from gymnasium.neural.report import Reporter, TrainingReport, VoidReport, reportable
 from gymnasium.neural.set import Set
-from gymnasium.neural.states import TrainingState
+from gymnasium.neural.states.training import TrainingState
 
 
 class Network:
-    """A simple neural network"""
+    """A simple neural network."""
 
     def __init__(
         self,
         layers: typing.Iterable[Layer],
-        loss_func: LossFunction = MeanSquareLoss,
+        loss_func: type[LossFunction] | LossFunction = MeanSquareLoss,
         optimizer: type[Optimizer] | Optimizer = Adam,
     ) -> None:
-        """Initialize the network.
+        """
+        Initialize the network.
 
         Parameters
         ----------
-        layers: Iterable | list
+        layers : typing.Iterable[Layer]
             The layers of the network.
-        loss_func: LossFunction
-        optimizer: Optimizer
-        loss: LossFunction
+        loss_func : type[LossFunction] | LossFunction, default = MeanSquareLoss
+            The loss function to use.
+        optimizer : type[Optimizer] | Optimizer, default = Adam
+            The optimizer to use.
 
         """
         self.layers: list[Layer] = list(layers)
-        "The layers of the network"
         self.loss_func: LossFunction = (
             loss_func() if isinstance(loss_func, type) else loss_func
         )
-        "The activation function for the output of the network"
         self.optimizer: Optimizer = (
             optimizer() if isinstance(optimizer, type) else optimizer
         )
-        "The optimizer for the network"
 
     @reportable(TrainingState)
     def train(
@@ -60,22 +61,25 @@ class Network:
         regularization: RegularizationMethod = Disabled,
         report: Reporter[TrainingReport] | None = None,
     ) -> None:
-        """Train the network.
+        """
+        Train the network.
 
         Parameters
         ----------
-        training_set: Set
+        state : TrainingState
+            The current training state.
+        training_set : Set
             The training set.
-        epochs: int
+        epochs : t.AdaptiveParameter[int, TrainingState]
             The number of epochs to train for.
-            This is the number of times the network is trained on the entire
-            training set.
-        validation_set: Set | float, default = 0.2
-            The validation set.
-        batch_size: AdaptiveParameter | int, default = 1
+        validation_set : Set | float, default = 0.2
+            The validation set or percentage of training data to use for validation.
+        batch_size : t.AdaptiveParameter[int, TrainingState], default = 1
             The size of the mini-batches.
-        regularization: RegularizationMethod
+        regularization : RegularizationMethod, default = Disabled
             The regularization method.
+        report : Reporter[TrainingReport] | None, default = None
+            The reporter to use for logging training progress.
 
         """
         report = report or VoidReport()
@@ -144,16 +148,17 @@ class Network:
                 report.new_accuracy(state)
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """Compute the output of the network.
+        """
+        Compute the output of the network.
 
         Parameters
         ----------
-        inputs: np.ndarray | t.Vector
-            The input to the network
+        inputs : t.Tensor
+            The input to the network.
 
         Returns
         -------
-        np.ndarray
+        t.Tensor
             The output of the network.
 
         """
@@ -168,22 +173,22 @@ class Network:
         state: TrainingState,
         regularization: RegularizationMethod = Disabled,
     ) -> t.Tensor:
-        """Compute the gradients.
+        """
+        Compute the gradients and update the network parameters.
 
         Parameters
         ----------
-        set: Set
-        state: TrainingState
-        regularization: RegularizationMethod
+        set : Set
+            The data to train on.
+        state : TrainingState
+            The current training state.
+        regularization : RegularizationMethod, default = Disabled
             The regularization method.
-        inputs: np.ndarray | t.Vector
-            The input to train on.
-        expected: np.ndarray | t.Vector
 
         Returns
         -------
         t.Tensor
-            The gradient.
+            The gradient of the loss with respect to the input.
 
         """
         # Outputs is a list of vectors
@@ -200,28 +205,30 @@ class Network:
         return gradient
 
     def loss(self, set: Set) -> float:
-        """Compute the loss.
+        """
+        Compute the loss for a given set.
 
         Parameters
         ----------
-        set: Set
+        set : Set
             The set to compute the loss for.
 
         Returns
         -------
         float
-            The loss.
+            The mean loss.
 
         """
         loss_val = self.loss_func.compute(set.expected, self.forward(set.inputs))
         return float(np.mean(loss_val))
 
     def accuracy(self, set: Set) -> float:
-        """Compute the accuracy.
+        """
+        Compute the accuracy for a given set.
 
         Parameters
         ----------
-        set: Set
+        set : Set
             The set to compute the accuracy for.
 
         Returns
@@ -234,26 +241,36 @@ class Network:
         return Accuracy().compute(outputs, set.expected)
 
     def recall(self, set: Set) -> float:
-        """Parameters
+        """
+        Compute the recall for a given set.
+
+        Parameters
         ----------
-        set: Set
+        set : Set
+            The set to compute the recall for.
 
         Returns
         -------
         float
+            The recall.
 
         """
         outputs = self.forward(set.inputs)
         return Recall().compute(outputs, set.expected)
 
     def precision(self, set: Set) -> float:
-        """Parameters
+        """
+        Compute the precision for a given set.
+
+        Parameters
         ----------
-        set: Set
+        set : Set
+            The set to compute the precision for.
 
         Returns
         -------
         float
+            The precision.
 
         """
         outputs = self.forward(set.inputs)
@@ -263,7 +280,15 @@ class Network:
     __call__ = forward
 
     def _get_serializable_structure(self) -> dict[str, typing.Any]:
-        """Internal method to create a serializable dictionary of the network structure."""
+        """
+        Create a serializable dictionary of the network structure.
+
+        Returns
+        -------
+        dict[str, typing.Any]
+            The serializable structure.
+
+        """
         structure: dict[str, typing.Any] = {
             "version": "1.0",
             "loss_func": {
@@ -324,7 +349,15 @@ class Network:
         return structure
 
     def dumps(self) -> bytes:
-        """Dumps the network to a robust, safe byte format using NumPy."""
+        """
+        Dump the network to a byte format.
+
+        Returns
+        -------
+        bytes
+            The dumped network data.
+
+        """
         buffer = io.BytesIO()
         structure = self._get_serializable_structure()
 
@@ -341,7 +374,15 @@ class Network:
         return buffer.getvalue()
 
     def dump(self, file: str | typing.BinaryIO) -> None:
-        """Dumps the network to a file using a robust and safe format."""
+        """
+        Dump the network to a file.
+
+        Parameters
+        ----------
+        file : str | typing.BinaryIO
+            The file or path to dump the network to.
+
+        """
         data = self.dumps()
         if isinstance(file, str):
             with open(file, "wb") as f:
@@ -351,7 +392,20 @@ class Network:
 
     @classmethod
     def loads(cls, data: bytes) -> "Network":
-        """Loads the network from robust byte format."""
+        """
+        Load the network from a byte format.
+
+        Parameters
+        ----------
+        data : bytes
+            The network data.
+
+        Returns
+        -------
+        Network
+            The loaded network.
+
+        """
         import io
 
         buffer = io.BytesIO(data)
@@ -412,7 +466,20 @@ class Network:
 
     @classmethod
     def load(cls, file: str | typing.BinaryIO) -> "Network":
-        """Loads the network from a file using a robust and safe format."""
+        """
+        Load the network from a file.
+
+        Parameters
+        ----------
+        file : str | typing.BinaryIO
+            The file or path to load the network from.
+
+        Returns
+        -------
+        Network
+            The loaded network.
+
+        """
         if isinstance(file, str):
             with open(file, "rb") as f:
                 return cls.loads(f.read())

@@ -1,3 +1,5 @@
+"""Tests for the Network class."""
+
 from gymnasium import Network, np
 from gymnasium.neural.activations import Sigmoid
 from gymnasium.neural.layers import ActivationLayer, Linear
@@ -7,6 +9,7 @@ from gymnasium.neural.set import Set
 
 
 def test_network_xor_logic() -> None:
+    """Test if a small network can handle XOR logic shapes and training pass."""
     # Small network to test if it can learn XOR
     network = Network(
         layers=[
@@ -41,9 +44,9 @@ def test_network_xor_logic() -> None:
     # Train for 1 epoch just to check stability
     network.train(dataset, epochs=1, batch_size=4)
 
-    # Check if weights changed
 
 def test_network_predict() -> None:
+    """Test the predict method of the Network class."""
     network = Network(
         layers=[Linear(2, 1)],
         loss_func=MeanSquareLoss(),

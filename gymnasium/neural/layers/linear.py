@@ -1,5 +1,9 @@
-"""Linear layers are widely used either for Dense Neural Module or Convolutional Neural Module, to cite the most
-popular. The architecture is made of two sets of ``neurons`` a.k.a ``perceptrons``, all connected with weights and biases.
+"""
+Linear layers implementation.
+
+Linear layers are widely used either for Dense Neural Module or Convolutional
+Neural Module, to cite the most popular. The architecture is made of two sets of
+``neurons`` a.k.a ``perceptrons``, all connected with weights and biases.
 """
 
 import dataclasses
@@ -14,12 +18,19 @@ from gymnasium.neural.states.training import TrainingState
 
 
 class LinearCache(Cache):
+    """Cache for the linear layer."""
+
     inputs: t.Tensor
 
 
 @dataclasses.dataclass
 class Linear(WeightedLayer):
-    """A linear layer is a layer that applies a linear transformation to the incoming data."""
+    """
+    A linear layer.
+
+    A linear layer is a layer that applies a linear transformation to the
+    incoming data.
+    """
 
     cache: LinearCache = dataclasses.field(default_factory=LinearCache, init=False)
 
@@ -32,10 +43,27 @@ class Linear(WeightedLayer):
         weights: t.Tensor | None = None,
         biases: t.Tensor | None = None,
     ) -> None:
-        """Supports:
+        """
+        Initialize the linear layer.
+
+        Supports:
         - Linear(in_features, out_features)
         - Linear(weights=w, biases=b)
         - Linear(w, b)
+
+        Parameters
+        ----------
+        in_features_or_weights : int | t.Tensor | None, default = None
+            The number of input features or the weights tensor.
+        out_features_or_biases : int | t.Tensor | None, default = None
+            The number of output features or the biases tensor.
+        id : typing.Hashable | None, default = None
+            The identifier of the layer.
+        weights : t.Tensor | None, default = None
+            The weights tensor.
+        biases : t.Tensor | None, default = None
+            The biases tensor.
+
         """
         if weights is not None:
             self.weights = weights
@@ -62,9 +90,18 @@ class Linear(WeightedLayer):
         self.cache = LinearCache()
 
     def forward(self, inputs: t.Tensor) -> t.Tensor:
-        """Parameters
+        """
+        Perform the forward pass.
+
+        Parameters
         ----------
-        inputs: t.Tensor
+        inputs : t.Tensor
+            The input tensor.
+
+        Returns
+        -------
+        t.Tensor
+            The output tensor.
 
         """
         # Keep track of inputs for naive back-propagation
@@ -77,11 +114,22 @@ class Linear(WeightedLayer):
         state: TrainingState,
         optimizer: Optimizer,
     ) -> t.Tensor:
-        """Parameters
+        """
+        Perform the backward pass.
+
+        Parameters
         ----------
-        errors
-        state: TrainingState
-        optimizer: Optimizer
+        errors : t.Tensor
+            The error tensor from the next layer.
+        state : TrainingState
+            The current training state.
+        optimizer : Optimizer
+            The optimizer to use for updates.
+
+        Returns
+        -------
+        t.Tensor
+            The error tensor for the previous layer.
 
         """
         normalization: float = 1 / errors.shape[0]  # Normalize by the batch_size

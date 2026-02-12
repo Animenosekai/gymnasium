@@ -1,3 +1,5 @@
+"""Metrics for model evaluation."""
+
 import abc
 
 from gymnasium import np
@@ -5,17 +7,18 @@ from gymnasium import typed as t
 
 
 class Metric(abc.ABC):
-    """A metric for evaluating a model's performance"""
+    """A metric for evaluating a model's performance."""
 
     @abc.abstractmethod
     def compute(self, predicted: t.Tensor, expected: t.Tensor) -> float:
-        """Compute the metric.
+        """
+        Compute the metric.
 
         Parameters
         ----------
-        predicted: t.Tensor
+        predicted : t.Tensor
             The predicted values.
-        expected: t.Tensor
+        expected : t.Tensor
             The expected values.
 
         Returns
@@ -26,13 +29,45 @@ class Metric(abc.ABC):
         """
 
     def __call__(self, predicted: t.Tensor, expected: t.Tensor) -> float:
+        """
+        Compute the metric (shortcut).
+
+        Parameters
+        ----------
+        predicted : t.Tensor
+            The predicted values.
+        expected : t.Tensor
+            The expected values.
+
+        Returns
+        -------
+        float
+            The metric value.
+
+        """
         return self.compute(predicted, expected)
 
 
 class Accuracy(Metric):
-    """Computes the accuracy of the model"""
+    """Compute the accuracy of the model."""
 
     def compute(self, predicted: t.Tensor, expected: t.Tensor) -> float:
+        """
+        Compute the accuracy.
+
+        Parameters
+        ----------
+        predicted : t.Tensor
+            The predicted values.
+        expected : t.Tensor
+            The expected values.
+
+        Returns
+        -------
+        float
+            The accuracy.
+
+        """
         if predicted.ndim == 1:
             predicted = np.atleast_2d(predicted)
         if expected.ndim == 1:
@@ -45,9 +80,25 @@ class Accuracy(Metric):
 
 
 class Precision(Metric):
-    """Computes the macro-averaged precision of the model"""
+    """Compute the macro-averaged precision of the model."""
 
     def compute(self, predicted: t.Tensor, expected: t.Tensor) -> float:
+        """
+        Compute the precision.
+
+        Parameters
+        ----------
+        predicted : t.Tensor
+            The predicted values.
+        expected : t.Tensor
+            The expected values.
+
+        Returns
+        -------
+        float
+            The precision.
+
+        """
         if predicted.ndim == 1:
             predicted = np.atleast_2d(predicted)
         if expected.ndim == 1:
@@ -68,9 +119,25 @@ class Precision(Metric):
 
 
 class Recall(Metric):
-    """Computes the macro-averaged recall of the model"""
+    """Compute the macro-averaged recall of the model."""
 
     def compute(self, predicted: t.Tensor, expected: t.Tensor) -> float:
+        """
+        Compute the recall.
+
+        Parameters
+        ----------
+        predicted : t.Tensor
+            The predicted values.
+        expected : t.Tensor
+            The expected values.
+
+        Returns
+        -------
+        float
+            The recall.
+
+        """
         if predicted.ndim == 1:
             predicted = np.atleast_2d(predicted)
         if expected.ndim == 1:

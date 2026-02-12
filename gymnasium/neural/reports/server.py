@@ -1,11 +1,4 @@
-"""Server reporter using FastAPI"""
-
-"""
-Unified server report for the Gymnasium training process.
-
-This module provides a FastAPI-based server for real-time monitoring of training
-processes, including live metrics and control signals (stop, pause, save).
-"""
+"""Server reporter using FastAPI."""
 
 import asyncio
 import tempfile
@@ -16,7 +9,7 @@ from pathlib import Path
 
 from gymnasium import __version__
 from gymnasium.neural.report import TrainingReport
-from gymnasium.neural.states import TrainingState
+from gymnasium.neural.states.training import TrainingState
 
 try:
     import uvicorn
@@ -27,22 +20,27 @@ try:
     _HAS_SERVER = True
 except ImportError:
     # Dummy classes for typing
-    class FastAPI: ...  # type: ignore
+    class FastAPI:
+        """Dummy FastAPI class."""
 
-    class WebSocket: ...  # type: ignore
+    class WebSocket:
+        """Dummy WebSocket class."""
 
-    class WebSocketDisconnect(Exception): ...  # noqa: N818
+    class WebSocketDisconnect(Exception):
+        """Dummy WebSocketDisconnect exception."""
 
-    class BaseModel: ...  # type: ignore
+    class BaseModel:
+        """Dummy BaseModel class."""
 
-    class FileResponse: ...  # type: ignore
+    class FileResponse:
+        """Dummy FileResponse class."""
 
     _HAS_SERVER = False
 
 if _HAS_SERVER:
 
     class TrainingStateModel(BaseModel):
-        """Standard model for the training state"""
+        """Standard model for the training state."""
 
         epoch: int
         total_epochs: int
@@ -56,7 +54,7 @@ if _HAS_SERVER:
         batch_size: int
 
     class ServerInfoModel(BaseModel):
-        """Standard model for the server info"""
+        """Standard model for the server info."""
 
         version: str
         endpoints: dict[str, str]
@@ -66,6 +64,17 @@ class ServerReporter(TrainingReport):
     """A reporter that launches a FastAPI server to display training progress."""
 
     def __init__(self, host: str = "127.0.0.1", port: int = 8000) -> None:
+        """
+        Initialize the server reporter.
+
+        Parameters
+        ----------
+        host : str, default = "127.0.0.1"
+            The host address to run the server on.
+        port : int, default = 8000
+            The port number to run the server on.
+
+        """
         super().__init__()
         if not _HAS_SERVER:
             msg = (
@@ -96,6 +105,8 @@ class ServerReporter(TrainingReport):
         self.server_thread: threading.Thread | None = None
 
     def _setup_routes(self) -> None:
+        """Set up the FastAPI routes."""
+
         @self.app.get("/", response_model=ServerInfoModel)
         async def read_root() -> ServerInfoModel:
             return ServerInfoModel(
@@ -119,21 +130,24 @@ class ServerReporter(TrainingReport):
 
         @self.app.get("/version")
         async def get_version() -> dict[str, str]:
+            """Return the current version of the framework."""
             return {"version": __version__}
 
         @self.app.get("/download")
-        async def download_model() -> FileResponse:
-            path = "active_model_download.npz"
+        async def download_model() -> typing.Any:
+            """Save current model weights and return as a download."""
+            path_str = "active_model_download.npz"
             if self.training_state:
                 # We save to a temporary location to avoid collision
-                temp_dir = tempfile.gettempdir()
-                path = os.path.join(temp_dir, "gymnasium_checkpoint.npz")
+                temp_dir = Path(tempfile.gettempdir())
+                path = temp_dir / "gymnasium_checkpoint.npz"
+                path_str = str(path)
                 # Need to use the Network instance which is in the handshake state usually
                 # But state doesn't have network. We can get it from the reportable logic
                 # or just have the reporter hold a reference to the network.
                 # Since we don't have the network ref here easily, we'll suggest adding it.
                 # However, we can use the save_path mechanism we already have.
-                self.training_state.save_path = path
+                self.training_state.save_path = path_str
 
                 # Wait a bit for the background loop to catch it
                 start_wait = time.time()
@@ -143,20 +157,23 @@ class ServerReporter(TrainingReport):
                 ):
                     await asyncio.sleep(0.1)
 
-            if os.path.exists(path):
+            p = Path(path_str)
+            if p.exists():
                 return FileResponse(
-                    path,
+                    p,
                     media_type="application/octet-stream",
                     filename="model_checkpoint.npz",
                 )
-            return {"error": "No model found or training not started"}  # type: ignore
+            return {"error": "No model found or training not started"}
 
         @self.app.get("/state", response_model=TrainingStateModel)
         async def get_state() -> TrainingStateModel:
+            """Return the current training state metrics."""
             return TrainingStateModel(**self.state_data)
 
         @self.app.post("/pause")
         async def pause_training() -> dict[str, str]:
+            """Pause the training process."""
             if self.training_state:
                 self.training_state.pause = True
                 self.state_data["is_paused"] = True
@@ -165,6 +182,7 @@ class ServerReporter(TrainingReport):
 
         @self.app.post("/resume")
         async def resume_training() -> dict[str, str]:
+            """Resume the training process."""
             if self.training_state:
                 self.training_state.pause = False
                 self.state_data["is_paused"] = False
@@ -173,6 +191,7 @@ class ServerReporter(TrainingReport):
 
         @self.app.post("/stop")
         async def stop_training() -> dict[str, str]:
+            """Stop the training process."""
             if self.training_state:
                 self.training_state.stop = True
                 self.state_data["is_stopped"] = True
@@ -181,6 +200,7 @@ class ServerReporter(TrainingReport):
 
         @self.app.post("/save")
         async def save_network(path: str = "checkpoint.npz") -> dict[str, str]:
+            """Request a model save to the specified path."""
             if self.training_state:
                 self.training_state.save_path = path
                 return {"message": f"Save requested at {path}"}
@@ -188,6 +208,7 @@ class ServerReporter(TrainingReport):
 
         @self.app.post("/hyper/learning_rate")
         async def set_learning_rate(value: float) -> dict[str, str]:
+            """Update the learning rate on the fly."""
             if self.training_state:
                 self.training_state.hyper.set_learning_rate(value)
                 return {"message": f"Learning rate set to {value}"}
@@ -195,6 +216,7 @@ class ServerReporter(TrainingReport):
 
         @self.app.post("/hyper/batch_size")
         async def set_batch_size(value: int) -> dict[str, str]:
+            """Update the batch size on the fly."""
             if self.training_state:
                 self.training_state.hyper.set_batch_size(value)
                 return {"message": f"Batch size set to {value}"}
@@ -202,6 +224,7 @@ class ServerReporter(TrainingReport):
 
         @self.app.post("/hyper/epochs")
         async def set_epochs(value: int) -> dict[str, str]:
+            """Set the total number of epochs."""
             if self.training_state:
                 self.training_state.hyper.set_epochs(value)
                 self.state_data["total_epochs"] = value
@@ -210,12 +233,14 @@ class ServerReporter(TrainingReport):
 
         @self.app.delete("/", status_code=202)
         async def kill_server() -> dict[str, str]:
+            """Shutdown the training server."""
             if self.server_instance:
                 self.server_instance.should_exit = True
             return {"message": "Server is shutting down..."}
 
         @self.app.websocket("/ws")
         async def websocket_state(websocket: WebSocket) -> None:
+            """Stream the training state via WebSocket."""
             await websocket.accept()
             last_epoch = -1
             last_batch = -1
@@ -245,6 +270,7 @@ class ServerReporter(TrainingReport):
                 pass
 
     def _run_server(self) -> None:
+        """Run the uvicorn server."""
         config = uvicorn.Config(
             self.app,
             host=self.host,
@@ -254,11 +280,15 @@ class ServerReporter(TrainingReport):
         self.server_instance = uvicorn.Server(config)
         self.server_instance.run()
 
-    def handshake(self, state: TrainingState) -> None:  # type: ignore
+    def handshake(self, state: TrainingState) -> None:
         """
         Initialize the reporter with the training state.
 
-        Starts the FastAPI server in a background thread.
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
         """
         super().handshake(state)
         self.training_state = state
@@ -267,27 +297,67 @@ class ServerReporter(TrainingReport):
         self.server_thread.start()
 
     def finished_input_validation(self, state: TrainingState) -> None:
-        """Update total epochs after validation."""
+        """
+        Update total epochs after validation.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.state_data["total_epochs"] = state.hyper.epochs
 
     def new_epoch(self, state: TrainingState) -> None:
-        """Update epoch and reset batch."""
+        """
+        Update epoch and reset batch.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.state_data["epoch"] = state.epoch
         self.state_data["batch"] = 0
 
     def new_batch(self, state: TrainingState) -> None:
-        """Update batch info and hyperparameters."""
+        """
+        Update batch info and hyperparameters.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.state_data["batch"] = state.batch
         self.state_data["learning_rate"] = state.hyper.learning_rate
         self.state_data["batch_size"] = state.hyper.batch_size
 
     def new_accuracy(self, state: TrainingState) -> None:
-        """Update metrics."""
+        """
+        Update metrics.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.state_data["losses"] = state.losses
         self.state_data["accuracies"] = state.accuracies
 
-    def end(self, state: TrainingState) -> None:  # type: ignore
-        """Mark training as completed."""
+    def end(self, state: TrainingState) -> None:
+        """
+        Mark training as completed.
+
+        Parameters
+        ----------
+        state : TrainingState
+            The training state.
+
+        """
         self.state_data["status"] = "completed"
         super().end(state)
         # We don't stop the thread so the user can see final results.
