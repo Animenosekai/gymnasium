@@ -5,12 +5,11 @@ from gymnasium.neural.utils.softmax import softmax
 
 
 class CrossEntropyLoss(Loss):
-    @classmethod
-    def compute(cls, predicted, expected):
+    def compute(self, predicted, expected):
         """
         Parameters
         ----------
-        cls
+        self
         predicted
         expected
         """
@@ -18,12 +17,11 @@ class CrossEntropyLoss(Loss):
         predicted = softmax(predicted, axis=1)
         return -1 / batch_size * np.sum(np.log(predicted + t.EPSILON) * expected)
 
-    @classmethod
-    def differentiate(cls, predicted, expected):
+    def differentiate(self, predicted, expected):
         """
         Parameters
         ----------
-        cls
+        self
         predicted
         expected
         """

@@ -10,22 +10,20 @@ class Serf(Differentiable):
     - f'(x) = erf(x) + x * exp(-x^2) * 2 / sqrt(pi)
     """
 
-    @classmethod
-    def activate(self, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return x * erf(x)
 
-    @classmethod
-    def derivative(self, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return erf(x) + x * np.exp(-np.power(x, 2)) * 2 / np.sqrt(np.pi)

@@ -22,7 +22,7 @@ class ELU(Differentiable):
         Parameters
         ----------
         x
-        cls
+        self
 
         Returns
         -------
@@ -35,7 +35,7 @@ class ELU(Differentiable):
         Parameters
         ----------
         x
-        cls
+        self
         """
         return np.where(x < 0, self.alpha * (np.exp(x) - 1) + self.alpha, 1)
 
@@ -66,7 +66,7 @@ class SELU(Differentiable):
         Parameters
         ----------
         x
-        cls
+        self
         """
         return np.where(x < 0, self.beta * self.alpha * (np.exp(x) - 1), self.beta * x)
 
@@ -75,7 +75,7 @@ class SELU(Differentiable):
         Parameters
         ----------
         x
-        cls
+        self
         """
         return np.where(x < 0, self.beta * self.alpha, self.beta)
 

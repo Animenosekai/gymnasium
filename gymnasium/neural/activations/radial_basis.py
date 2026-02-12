@@ -9,22 +9,20 @@ class RadialBasis(Differentiable):
     - f'(x) = -2 * x * e^(-x^2)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return np.exp(-np.power(x, 2))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return -2 * x * np.exp(-np.power(x, 2))

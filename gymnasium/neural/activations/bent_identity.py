@@ -9,10 +9,8 @@ class BentIdentity(Differentiable):
     - f'(x) = (x / (2 * sqrt(x^2 + 1))) + 1
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         return (np.sqrt(np.power(x, 2) + 1) - 1) / 2 + x
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         return x / (2 * np.sqrt(np.power(x, 2) + 1)) + 1

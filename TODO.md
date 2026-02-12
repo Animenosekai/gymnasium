@@ -10,8 +10,8 @@
 
 ## API Consistency
 
-- Unify Differentiable interface (classmethod vs instance)
-- Fix Selu/SELU naming consistency
+- [x] Unify Differentiable interface (classmethod vs instance)
+- [x] Fix Selu/SELU naming consistency
 
 ## Feature Completion
 

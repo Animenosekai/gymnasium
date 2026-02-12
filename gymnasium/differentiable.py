@@ -9,15 +9,13 @@ from gymnasium import typed as t
 class Differentiable(abc.ABC):
     """A differentiable function"""
 
-    @classmethod
     @abc.abstractmethod
-    def compute(cls, x: t.Tensor) -> t.Tensor:
+    def compute(self, x: t.Tensor) -> t.Tensor:
         """
         Computes the activation function for a given input.
 
         Parameters
         ----------
-        cls
         x: t.Scalar | t.Tensor
             The input to the function.
 
@@ -46,15 +44,13 @@ class Differentiable(abc.ABC):
         """
         return self.compute(x=x)
 
-    @classmethod
     @abc.abstractmethod
-    def differentiate(cls, x: t.Tensor) -> t.Tensor:
+    def differentiate(self, x: t.Tensor) -> t.Tensor:
         """
         Computes the derivative of the activation function for a given input.
 
         Parameters
         ----------
-        cls
         x: t.Tensor
             The input to the activation function.
 

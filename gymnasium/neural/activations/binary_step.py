@@ -9,10 +9,8 @@ class BinaryStep(Differentiable):
     - f'(x) = 0
     """
 
-    @classmethod
     def compute(self, x):
         return np.where(x >= 0, 1, 0)
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x) -> int:
         return 0

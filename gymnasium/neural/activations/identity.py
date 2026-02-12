@@ -9,12 +9,11 @@ class Identity(Differentiable):
     - f'(x) = 1
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
@@ -23,12 +22,11 @@ class Identity(Differentiable):
         """
         return x
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns

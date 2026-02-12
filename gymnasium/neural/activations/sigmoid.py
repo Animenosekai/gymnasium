@@ -9,25 +9,23 @@ class Sigmoid(Differentiable):
     - f'(x) = f(x) * (1 - f(x))
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return 1 / (1 + np.exp(-x))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        val = cls.compute(x)
+        val = self.compute(x)
         return val * (1 - val)
 
 
@@ -42,25 +40,23 @@ class Swish(Differentiable):
     - f'(x) = sigmoid(x) + x * sigmoid'(x)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return x * Sigmoid.compute(x)
+        return x * Sigmoid().compute(x)
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return Sigmoid.compute(x) + x * Sigmoid.differentiate(x)
+        return Sigmoid().compute(x) + x * Sigmoid().differentiate(x)
 
 
 class SiLU(Differentiable):
@@ -70,25 +66,23 @@ class SiLU(Differentiable):
     - f'(x) = sigmoid(x) + x * sigmoid'(x)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return x * Sigmoid.compute(x)
+        return x * Sigmoid().compute(x)
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return Sigmoid.compute(x) + x * Sigmoid.differentiate(x)
+        return Sigmoid().compute(x) + x * Sigmoid().differentiate(x)
 
 
 SigmoidLU = SiLU
@@ -102,7 +96,6 @@ class HardSigmoid(Differentiable):
     - f'(x) = 0.5 if 0 < x < 1 else 0
     """
 
-    @classmethod
     def compute(self, x):
         """
         Parameters
@@ -113,11 +106,10 @@ class HardSigmoid(Differentiable):
         y = np.where(y < 0, 0, y)
         return np.where(y > 1, 1, y)
 
-    @classmethod
     def differentiate(self, x):
         """
         Parameters
         ----------
         x
         """
-        return np.where(0 < x < 1, 0.5, 0)
+        return np.where((x > 0) & (x < 1), 0.5, 0)

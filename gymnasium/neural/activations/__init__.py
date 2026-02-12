@@ -93,7 +93,6 @@ __all__ = [
     "RectifiedLinearUnit6",
     "ScaledExponentialLinearUnit",
     "ScaledExponentialLU",
-    "Selu",
     "Serf",
     "ShiftedSoftPlus",
     "Sigmoid",

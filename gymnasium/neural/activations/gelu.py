@@ -10,22 +10,20 @@ class GELU(Differentiable):
     - f'(x) = 0.5 * (1 + erf(x / sqrt(2)) + (x * exp(-x^2 / 2)) / sqrt(2 * pi))
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return 0.5 * x * (1 + erf(x / np.sqrt(2)))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return 0.5 * (

@@ -9,22 +9,20 @@ class ArcTangent(Differentiable):
     - f'(x) = 1 / (x^2 + 1)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return np.arctan(x)
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return 1 / (np.power(x, 2) + 1)

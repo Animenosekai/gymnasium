@@ -9,25 +9,23 @@ class HyperbolicTangent(Differentiable):
     - f'(x) = 1 - f(x)^2
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return np.tanh(x)
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return 1 - np.power(cls.activate(x), 2)
+        return 1 - np.power(self.compute(x), 2)
 
 
 TanH = HyperbolicTangent
@@ -42,12 +40,10 @@ class TanhExp(Differentiable):
     - f'(x) = sech^2(e^x) * e^x
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         return np.tanh(np.exp(x))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         return np.power(1 / np.cosh(np.exp(x)), 2) * np.exp(x)
 
 

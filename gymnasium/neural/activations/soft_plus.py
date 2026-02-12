@@ -9,22 +9,20 @@ class SoftPlus(Differentiable):
     - f'(x) = 1 / (1 + e^-x)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return np.log(1 + np.exp(x))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return 1 / (1 + np.exp(-x))
@@ -37,26 +35,24 @@ class Mish(Differentiable):
     - f'(x) = tanh(softplus(x)) + x * sech^2(softplus(x)) * 1 / (1 + e^x)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return x * np.tanh(SoftPlus.compute(x))
+        return x * np.tanh(SoftPlus().compute(x))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return np.tanh(SoftPlus.compute(x)) + x * np.power(
-            1 / np.cosh(SoftPlus.compute(x)),
+        return np.tanh(SoftPlus().compute(x)) + x * np.power(
+            1 / np.cosh(SoftPlus().compute(x)),
             2,
         ) * 1 / (1 + np.exp(x))
 
@@ -71,22 +67,20 @@ class ShiftedSoftPlus(Differentiable):
     - f'(x) = softplus'(x)
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return SoftPlus.compute(x) - LOG_2
+        return SoftPlus().compute(x) - LOG_2
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
-        return SoftPlus.differentiate(x)
+        return SoftPlus().differentiate(x)

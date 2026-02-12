@@ -9,22 +9,20 @@ class SoftSign(Differentiable):
     - f'(x) = 1 / (1 + |x|)^2
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return x / (1 + np.abs(x))
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return 1 / np.power(1 + np.abs(x), 2)

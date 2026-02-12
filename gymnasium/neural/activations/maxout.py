@@ -9,22 +9,20 @@ class MaxOut(Differentiable):
     - f'(x) = 1 if x = max(x) else 0
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         return np.max(x, axis=1)
 
-    @classmethod
-    def differentiate(cls, x):
+    def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
         """
         maximum = np.max(x, axis=1)

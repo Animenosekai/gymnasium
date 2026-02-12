@@ -3,23 +3,19 @@ from gymnasium.neural.loss import Loss
 
 
 class MeanSquareLoss(Loss):
-    @classmethod
-    def compute(cls, predicted, expected):
+    def compute(self, predicted, expected):
         """
         Parameters
         ----------
-        cls
         predicted
         expected
         """
         return np.mean(np.power(expected - predicted, 2))
 
-    @classmethod
-    def differentiate(cls, predicted, expected):
+    def differentiate(self, predicted, expected):
         """
         Parameters
         ----------
-        cls
         predicted
         expected
         """

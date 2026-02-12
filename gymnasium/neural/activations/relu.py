@@ -9,16 +9,14 @@ class ReLU(Differentiable):
     - f'(x) = 0 if x < 0 else 1
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         return np.where(x < 0, 0, x)
 
-    @classmethod
     def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
@@ -38,12 +36,11 @@ class LeakyReLU(Differentiable):
     - f'(x) = 0.01 if x < 0 else 1
     """
 
-    @classmethod
     def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
@@ -53,19 +50,18 @@ class LeakyReLU(Differentiable):
         x[x < 0.01 * x] = 0.01 * x
         return x
 
-    @classmethod
     def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
         -------
         np.ndarray
         """
-        np.where(x < 0, 0.01, 1)
+        return np.where(x < 0, 0.01, 1)
 
 
 LeakyRectifiedLinearUnit = LeakyReLU
@@ -86,13 +82,12 @@ class ParametricReLU(Differentiable):
         """
         self.alpha = alpha
 
-    @classmethod
     def compute(self, x):
         """
         Parameters
         ----------
         x
-        cls
+        self
         """
         x[x < self.alpha * x] = self.alpha * x
         return x
@@ -102,7 +97,7 @@ class ParametricReLU(Differentiable):
         Parameters
         ----------
         x
-        cls
+        self
         """
         return np.where(x < 0, self.alpha, 1)
 
@@ -118,12 +113,11 @@ class ReLU6(Differentiable):
     - f'(x) = 0 if x < 0 else 1 if x < 6 else 0
     """
 
-    @classmethod
     def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x
 
         Returns
@@ -134,12 +128,11 @@ class ReLU6(Differentiable):
         x[x > 6] = 6
         return x
 
-    @classmethod
     def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
@@ -160,12 +153,11 @@ class HardSwish(Differentiable):
     - f'(x) = (1 / 6) * (x + 3) * (1 if -3 < x < 3 else 0)
     """
 
-    @classmethod
     def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
@@ -176,12 +168,11 @@ class HardSwish(Differentiable):
         y[y > 6] = 6
         return x * y / 6
 
-    @classmethod
     def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
@@ -200,26 +191,24 @@ class SquaredReLU(Differentiable):
     - f'(x) = 0 if x < 0 else 2 * x
     """
 
-    @classmethod
-    def compute(cls, x):
+    def compute(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
         -------
         np.ndarray
         """
-        return np.power(ReLU.compute(x), 2)
+        return np.power(ReLU().compute(x), 2)
 
-    @classmethod
     def differentiate(self, x):
         """
         Parameters
         ----------
-        cls
+        self
         x: np.ndarray
 
         Returns
