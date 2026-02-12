@@ -1,10 +1,12 @@
 """Rich reporter."""
 
+import math
 import threading
 import typing
 
 try:
     from rich.console import Console
+    from rich.console import Group
     from rich.live import Live
     from rich.panel import Panel
     from rich.progress import (
@@ -64,6 +66,20 @@ class RichReporter(TrainingReport):
         self.epoch_task: typing.Any | None = None
         self.batch_task: typing.Any | None = None
         self._stop_event = threading.Event()
+        self.epoch_results_table: Table | None = None
+        self._display_group: Group | None = None
+
+    def _create_progress(self) -> Progress:
+        """
+        Create a progress bar for tracking training.
+
+        Returns
+        -------
+        Progress
+            A new Progress instance for displaying training progress.
+
+        """
+        return Progress()
 
     def _listen_for_keys(self, state: TrainingState) -> None:
         """
@@ -80,9 +96,6 @@ class RichReporter(TrainingReport):
         """
         import sys
 
-        self.console.print(
-            "[dim]Press 'p' + Enter to Pause, 's' + Enter to Save, 'q' + Enter to Stop[/dim]",
-        )
         while not self._stop_event.is_set():
             if state.stop:
                 break
@@ -170,6 +183,21 @@ class RichReporter(TrainingReport):
         self.console.print("[green]Input patterns validated.[/green]")
         if self.overall_progress and self.epoch_task is not None:
             self.overall_progress.update(self.epoch_task, total=state.hyper.epochs)
+        
+        # Create the epoch results table
+        self.epoch_results_table = Table(show_header=True, header_style="bold magenta", expand=True)
+        self.epoch_results_table.add_column("Epoch", justify="right")
+        self.epoch_results_table.add_column("Loss", justify="right")
+        self.epoch_results_table.add_column("Accuracy", justify="right")
+        
+        # Update Live display to show table, instructions, and progress
+        if self.live and self.overall_progress:
+            instructions = Panel(
+                "[dim]Press 'p' + Enter to Pause, 's' + Enter to Save, 'q' + Enter to Stop[/dim]",
+                expand=True,
+            )
+            self._display_group = Group(self.epoch_results_table, instructions, self.overall_progress)
+            self.live.update(self._display_group)
 
     def new_epoch(self, state: TrainingState) -> None:
         """
@@ -190,11 +218,11 @@ class RichReporter(TrainingReport):
             )
 
             # Reset batch task for new epoch
-            num_batches = (
-                len(state.sets.training.batches(state.hyper.batch_size))
-                if state.sets.training
-                else 0
-            )
+            if state.sets.training:
+                batch_size = max(int(state.hyper.batch_size), 1)
+                num_batches = math.ceil(len(state.sets.training) / batch_size)
+            else:
+                num_batches = 0
             self.overall_progress.update(
                 self.batch_task,
                 total=num_batches,
@@ -246,25 +274,15 @@ class RichReporter(TrainingReport):
             The training state.
 
         """
-        if state.epoch % 1 == 0:  # Report every epoch
+        if state.epoch % 1 == 0 and self.epoch_results_table is not None:  # Report every epoch
             loss = state.losses[-1] if state.losses else float("nan")
             acc = state.accuracies[-1] if state.accuracies else float("nan")
 
-            table = Table(show_header=True, header_style="bold magenta", expand=True)
-            table.add_column("Epoch", justify="right")
-            table.add_column("Loss", justify="right")
-            table.add_column("Accuracy", justify="right")
-
-            table.add_row(
+            self.epoch_results_table.add_row(
                 str(state.epoch),
                 f"{loss:.6f}",
                 f"{acc * 100:.2f}%",
             )
-
-            if self.live:
-                # We stop the live display briefly to print the table, or we could add it to a layout
-                # For simplicity, we just print above the progress bars
-                self.live.console.print(table)
 
     def end(self, state: TrainingState) -> None:
         """

@@ -76,7 +76,8 @@ except ImportError:
 
 
 # Setting the error level
-seterr(all="raise")
+# Only raise on serious errors; underflow is benign in neural networks
+seterr(over="raise", invalid="raise", divide="raise")
 
 # Type aliases exposed for annotation convenience
 Tensor: pytyping.TypeAlias = t.Tensor

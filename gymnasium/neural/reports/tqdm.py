@@ -1,5 +1,7 @@
 """TQDM reporter."""
 
+import math
+
 try:
     from tqdm.auto import tqdm
 
@@ -74,11 +76,11 @@ class TqdmReporter(TrainingReport):
         if self.batch_pbar is not None:
             self.batch_pbar.close()
 
-        num_batches = (
-            len(state.sets.training.batches(state.hyper.batch_size))
-            if state.sets.training
-            else 0
-        )
+        if state.sets.training:
+            batch_size = max(int(state.hyper.batch_size), 1)
+            num_batches = math.ceil(len(state.sets.training) / batch_size)
+        else:
+            num_batches = 0
         self.batch_pbar = tqdm(
             total=num_batches,
             desc=f"Epoch {state.epoch}",
