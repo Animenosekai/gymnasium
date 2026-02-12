@@ -1,4 +1,4 @@
-JAX = True
+JAX = False
 if JAX:
     from jax import grad, jit
     from jax.numpy import (abs, absolute, arange, arctan, argmax, argsort,
