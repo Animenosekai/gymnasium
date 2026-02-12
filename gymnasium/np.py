@@ -1,13 +1,16 @@
 from typing import NoReturn
 
-JAX = False
-if JAX:
+try:
     from jax import grad, jit
     from numpy import *
     from numpy import seterr
-else:  # type: ignore
+
+    JAX = True
+except ImportError:
     from numpy import *
     from numpy import seterr  # type: ignore
+
+    JAX = False
 
     def grad(*args, **kwargs) -> NoReturn:  # type: ignore
         """

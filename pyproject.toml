@@ -40,6 +40,10 @@ dependencies = [
     "numpy>=2.2"
 ]
 
+[project.optional-dependencies]
+rich = ["rich>=13.7.0"]
+jax = ["jax>=0.4.0", "jaxlib>=0.4.0"]
+
 [project.scripts]
 gymnasium = "gymnasium.__main__:entry"
 
@@ -50,7 +54,6 @@ Documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
 
 [dependency-groups]
 dev = [
-    "rich>=13.7.0"
 ]
 
 
