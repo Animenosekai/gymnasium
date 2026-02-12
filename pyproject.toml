@@ -1,17 +1,20 @@
-[tool.poetry]
+[project]
 name = "gymnasium"
 version = "1.0rc1"
 description = "A simple and straightforward machine learning framework"
-license = "MIT License"
-authors = ["Animenosekai <animenosekai.mail@gmail.com>"]
-maintainers = ["Animenosekai <animenosekai.mail@gmail.com>"]
 readme = "README.md"
-repository = "https://github.com/Animenosekai/gymnasium"
-documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Animenosekai", email = "animenosekai.mail@gmail.com"}
+]
+maintainers = [
+    {name = "Animenosekai", email = "animenosekai.mail@gmail.com"}
+]
 keywords = ["animenosekai", "machine learning"]
 classifiers = [
     # Status
-    "Development Status :: 3 — Alpha",
+    "Development Status :: 3 - Alpha",
 
     # Environment
     "Environment :: Console",
@@ -33,19 +36,24 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-numpy = "^1.26.2"
+dependencies = [
+    "numpy>=2.2"
+]
 
-[tool.poetry.scripts]
-gymnasium = 'gymnasium.__main__:entry'
+[project.scripts]
+gymnasium = "gymnasium.__main__:entry"
 
-[tool.poetry.urls]
+[project.urls]
+Homepage = "https://github.com/Animenosekai/gymnasium"
+Documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
 "Issue Tracker" = "https://github.com/Animenosekai/translatepy/issues"
 
-[tool.poetry.group.dev.dependencies]
-rich = "^13.7.0"
+[dependency-groups]
+dev = [
+    "rich>=13.7.0"
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
