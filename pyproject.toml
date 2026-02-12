@@ -43,6 +43,7 @@ dependencies = [
 [project.optional-dependencies]
 rich = ["rich>=13.7.0"]
 jax = ["jax>=0.4.0", "jaxlib>=0.4.0"]
+tqdm = ["tqdm>=4.66.0"]
 
 [project.scripts]
 gymnasium = "gymnasium.__main__:entry"
