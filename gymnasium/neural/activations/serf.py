@@ -1,6 +1,6 @@
 from gymnasium import np
-from gymnasium.neural.utils.erf import erf
 from gymnasium.differentiable import Differentiable
+from gymnasium.neural.utils.erf import erf
 
 
 class Serf(Differentiable):

@@ -27,7 +27,6 @@ class Differentiable(abc.ABC):
         t.Scalar
             The output of the function.
         """
-        pass
 
     # This allows us to call the activation function like a function.
     # Example
@@ -64,8 +63,7 @@ class Differentiable(abc.ABC):
         t.Tensor
             The derivative of the activation function.
         """
-        pass
 
 
-DifferentiableFunction = typing.Union[Differentiable, typing.Type[Differentiable]]
+DifferentiableFunction = typing.Union[Differentiable, type[Differentiable]]
 ActivationFunction = DifferentiableFunction

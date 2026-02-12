@@ -5,8 +5,8 @@ From https://towardsdatascience.com/over-fitting-and-regularization-64d16100f45c
 > intercept so that model generalizes the data and won't overfit.
 """
 
-import typing
 import abc
+import typing
 
 from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.states import TrainingState
@@ -55,4 +55,4 @@ class Regularization(abc.ABC):
     __call__ = bias
 
 
-RegularizationMethod = typing.Union[Regularization, typing.Type[Regularization]]
+RegularizationMethod = typing.Union[Regularization, type[Regularization]]

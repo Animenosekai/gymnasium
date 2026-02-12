@@ -33,7 +33,7 @@ class Cache:
         data = super().__getattribute__(name)
         if data is None:
             raise AttributeError(
-                f"Cache has no attribute '{name}'. Did you forget to call `forward`? Are you asking for the same attribute twice?"
+                f"Cache has no attribute '{name}'. Did you forget to call `forward`? Are you asking for the same attribute twice?",
             )
         setattr(self, name, None)
         return data
@@ -81,7 +81,10 @@ class Layer(abc.ABC):
 
     @abc.abstractmethod
     def backward(
-        self, errors: t.Vector, state: TrainingState, optimizer: Optimizer
+        self,
+        errors: t.Vector,
+        state: TrainingState,
+        optimizer: Optimizer,
     ) -> t.Vector:
         """
         Parameters
@@ -97,7 +100,6 @@ class Layer(abc.ABC):
         -------
         t.Vector
         """
-        pass
 
     @classmethod
     def generate(cls, *args, **kwargs) -> "Layer":

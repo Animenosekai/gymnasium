@@ -1,7 +1,6 @@
 """This modules defines a ``Pooling`` layer. Usually such layer is used after a convolutional layer."""
 
 import dataclasses
-import typing
 
 from gymnasium import np
 from gymnasium import typed as t
@@ -23,7 +22,7 @@ class MaxPooling2D(Layer):
     This extraction is used to decrease the dimension of the input, and often used after a convolutional layer.
     """
 
-    pool_size: typing.Tuple[int, int]
+    pool_size: tuple[int, int]
     stride: int = 1
     pad: int = 0
     cache: PoolingCache = dataclasses.field(default_factory=PoolingCache)
@@ -46,7 +45,10 @@ class MaxPooling2D(Layer):
         argmax = np.argmax(col, axis=1)
         out = np.max(col, axis=1)
         out = out.reshape(N, out_h + 2 * self.pad, out_w + 2 * self.pad, C).transpose(
-            0, 3, 1, 2
+            0,
+            3,
+            1,
+            2,
         )
         # Save the parameters in the cache for manual back-propagation
         self.cache.inputs = inputs

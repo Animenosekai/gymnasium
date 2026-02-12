@@ -1,7 +1,7 @@
 from gymnasium import np
+from gymnasium import typed as t
 from gymnasium.neural.loss import Loss
 from gymnasium.neural.utils.softmax import softmax
-from gymnasium import typed as t
 
 
 class CrossEntropyLoss(Loss):

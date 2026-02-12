@@ -24,7 +24,7 @@ class SGD(Optimizer):
             learning_rate if callable(learning_rate) else constant(learning_rate)
         )
         self.momentum = momentum if callable(momentum) else constant(momentum)
-        self.velocities: typing.Dict[typing.Hashable, t.Vector] = {}
+        self.velocities: dict[typing.Hashable, t.Vector] = {}
 
     def compute(
         self,

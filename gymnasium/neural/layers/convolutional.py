@@ -1,5 +1,4 @@
 import dataclasses
-import typing
 
 from gymnasium import np
 from gymnasium import typed as t
@@ -76,10 +75,16 @@ class Convolutional2D(WeightedLayer):
         dx = column_to_image(dcol, self.cache.x.shape, FH, FW, self.stride, self.pad)
         # Save the gradients
         self.weights = optimizer.compute(
-            self.generate_id("weight"), self.weights, dw, state
+            self.generate_id("weight"),
+            self.weights,
+            dw,
+            state,
         )
         self.biases = optimizer.compute(
-            self.generate_id("bias"), self.biases, db, state
+            self.generate_id("bias"),
+            self.biases,
+            db,
+            state,
         )
         return dx
 
@@ -88,7 +93,7 @@ class Convolutional2D(WeightedLayer):
         self,
         num_inputs: int,
         num_outputs: int,
-        filter_size: typing.Tuple[int],
+        filter_size: tuple[int],
         stride: int = 1,
         pad: int = 0,
         activation: ActivationFunction = Identity,

@@ -1,3 +1,5 @@
+from typing import NoReturn
+
 JAX = False
 if JAX:
     from jax import grad, jit
@@ -7,7 +9,7 @@ else:  # type: ignore
         seterr,
     )  # type: ignore
 
-    def grad(*args, **kwargs):  # type: ignore
+    def grad(*args, **kwargs) -> NoReturn:  # type: ignore
         """
         Parameters
         ----------
@@ -33,7 +35,7 @@ else:  # type: ignore
         global JIT_WARNING_SHOWED
         if not JIT_WARNING_SHOWED:
             warnings.warn(
-                "The `jit` function requires JAX. The JIT compilation is skipped."
+                "The `jit` function requires JAX. The JIT compilation is skipped.",
             )
             JIT_WARNING_SHOWED = True
         return func

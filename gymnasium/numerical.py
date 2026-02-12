@@ -10,23 +10,21 @@ class NonDifferentiable(CalculusError):
 
 
 class Function(abc.ABC):
-    def compute(self, *args, **kwargs):
+    def compute(self, *args, **kwargs) -> None:
         """
         Parameters
         ----------
         args
         kwargs
         """
-        pass
 
-    def differentiate(self, *args, **kwargs):
+    def differentiate(self, *args, **kwargs) -> None:
         """
         Parameters
         ----------
         args
         kwargs
         """
-        pass
 
 
 class Constant(Function):
@@ -41,7 +39,7 @@ class Constant(Function):
     def compute(self):
         return self.value
 
-    def differentiate(self):
+    def differentiate(self) -> int:
         return 0
 
 
@@ -49,7 +47,7 @@ class Variable(Function):
     def compute(self, x):
         return x
 
-    def differentiate(self):
+    def differentiate(self) -> int:
         return 1
 
 

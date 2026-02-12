@@ -3,7 +3,11 @@ from gymnasium import typed as t
 
 
 def image_to_column(
-    input_data: t.Tensor, filter_h: int, filter_w: int, stride: int = 1, pad: int = 0
+    input_data: t.Tensor,
+    filter_h: int,
+    filter_w: int,
+    stride: int = 1,
+    pad: int = 0,
 ):
     """
     Parameters
@@ -73,7 +77,12 @@ def column_to_image(
     out_h = (H + 2 * pad - filter_h) // stride + 1
     out_w = (W + 2 * pad - filter_w) // stride + 1
     col = col.reshape(N, out_h, out_w, C, filter_h, filter_w).transpose(
-        0, 3, 4, 5, 1, 2
+        0,
+        3,
+        4,
+        5,
+        1,
+        2,
     )
     image = np.zeros((N, C, H + 2 * pad + stride - 1, W + 2 * pad + stride - 1))
     for y in range(filter_h):

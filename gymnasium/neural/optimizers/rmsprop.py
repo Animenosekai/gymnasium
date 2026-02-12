@@ -30,7 +30,7 @@ class RMSProp(Optimizer):
         )
         self.decay = decay if callable(decay) else constant(decay)
         self.epsilon = epsilon if callable(epsilon) else constant(epsilon)
-        self.velocities: typing.Dict[typing.Hashable, t.Vector] = {}
+        self.velocities: dict[typing.Hashable, t.Vector] = {}
 
     def compute(
         self,

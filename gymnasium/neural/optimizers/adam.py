@@ -31,8 +31,8 @@ class Adam(Optimizer):
         self.beta1 = beta1 if callable(beta1) else constant(beta1)
         self.beta2 = beta2 if callable(beta2) else constant(beta2)
         self.epsilon = epsilon if callable(epsilon) else constant(epsilon)
-        self.velocities: typing.Dict[typing.Hashable, t.Vector] = {}
-        self.momentum: typing.Dict[typing.Hashable, t.Vector] = {}
+        self.velocities: dict[typing.Hashable, t.Vector] = {}
+        self.momentum: dict[typing.Hashable, t.Vector] = {}
         self.t = 0
 
     def compute(

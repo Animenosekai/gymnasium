@@ -28,7 +28,7 @@ class Set:
         self.validate()
         self.permutation = np.arange(self.inputs.shape[0])
 
-    def validate(self):
+    def validate(self) -> None:
         """
         Validate the set
 
@@ -40,10 +40,10 @@ class Set:
         self.expected = np.atleast_2d(self.expected)
         if self.inputs.shape[0] != self.expected.shape[0]:
             raise ValueError(
-                "The number of inputs must equal the number of expected values."
+                "The number of inputs must equal the number of expected values.",
             )
 
-    def reorder(self, permutation: t.Array1D):
+    def reorder(self, permutation: t.Array1D) -> None:
         """
         Reorder the data
 
@@ -56,12 +56,12 @@ class Set:
         self.expected = self.original_expected[permutation]
         self.permutation = permutation
 
-    def shuffle(self):
+    def shuffle(self) -> None:
         """Shuffles the data"""
         # It is assumed that `self.inputs.shape[0] == self.expected.shape[0]`
         self.reorder(np.random.permutation(self.inputs.shape[0]))
 
-    def original(self):
+    def original(self) -> None:
         """Reverts the set to its original state"""
         self.reorder(self.invert_permutation)
 
@@ -93,7 +93,6 @@ class Set:
         -------
         list
         """
-        ...
 
     @typing.overload
     def partition(self, training: float, validation: float) -> list["Set"]:
@@ -107,7 +106,6 @@ class Set:
         -------
         list
         """
-        ...
 
     @typing.overload
     def partition(self, *ratios: float, **kwargs) -> list["Set"]:
@@ -121,7 +119,6 @@ class Set:
         -------
         list
         """
-        ...
 
     def partition(self, *ratios: float, **kwargs):
         """
@@ -167,7 +164,8 @@ class Set:
         """
         for i in range(0, len(self), batch_size):
             yield Set(
-                self.inputs[i : i + batch_size], self.expected[i : i + batch_size]
+                self.inputs[i : i + batch_size],
+                self.expected[i : i + batch_size],
             )
 
     def __iter__(self):

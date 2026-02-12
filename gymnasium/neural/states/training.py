@@ -1,5 +1,4 @@
 import dataclasses
-import typing
 
 from gymnasium import typed as t
 from gymnasium.neural.set import Set
@@ -11,9 +10,9 @@ class Hyper:
     """The hyperparameters for the training session"""
 
     # Definition
-    batch_size: typing.Optional[t.CallableParameter["TrainingState", int]] = None
-    epochs: typing.Optional[t.CallableParameter["TrainingState", int]] = None
-    learning_rate: typing.Optional[t.CallableParameter["TrainingState", float]] = None
+    batch_size: t.CallableParameter["TrainingState", int] | None = None
+    epochs: t.CallableParameter["TrainingState", int] | None = None
+    learning_rate: t.CallableParameter["TrainingState", float] | None = None
 
 
 def constant(value: t.T):
@@ -140,8 +139,8 @@ class TrainingState(State):
     # Current state
     epoch: int = 0
     batch: int = 0
-    losses: typing.List[float] = dataclasses.field(default_factory=list)
-    accuracies: typing.List[float] = dataclasses.field(default_factory=list)
+    losses: list[float] = dataclasses.field(default_factory=list)
+    accuracies: list[float] = dataclasses.field(default_factory=list)
 
     @property
     def hyper(self) -> HyperProxy:

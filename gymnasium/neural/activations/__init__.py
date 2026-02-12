@@ -1,6 +1,7 @@
 """Activation functions for neural networks"""
 
 from gymnasium.differentiable import DifferentiableFunction as ActivationFunction
+
 from .arc_tangent import ArcTan, ArcTangent, Atan, atan
 from .bent_identity import BentIdentity
 from .binary_step import BinaryStep
@@ -24,7 +25,7 @@ from .hyperbolic_tangent import (
     tanh,
 )
 from .identity import Identity, Linear
-from .maxout import Maxout, MaxOut
+from .maxout import MaxOut, Maxout
 from .radial_basis import RadialBasis
 from .relu import (
     HardSwish,

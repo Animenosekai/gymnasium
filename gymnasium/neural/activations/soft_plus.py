@@ -56,7 +56,8 @@ class Mish(Differentiable):
         x
         """
         return np.tanh(SoftPlus.compute(x)) + x * np.power(
-            1 / np.cosh(SoftPlus.compute(x)), 2
+            1 / np.cosh(SoftPlus.compute(x)),
+            2,
         ) * 1 / (1 + np.exp(x))
 
 

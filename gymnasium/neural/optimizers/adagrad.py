@@ -1,4 +1,5 @@
 import typing
+
 from gymnasium import np
 from gymnasium import typed as t
 from gymnasium.neural.optimizer import Optimizer
@@ -23,7 +24,7 @@ class AdaGrad(Optimizer):
             learning_rate if callable(learning_rate) else constant(learning_rate)
         )
         self.epsilon = epsilon if callable(epsilon) else constant(epsilon)
-        self.decays: typing.Dict[typing.Hashable, t.Vector] = {}
+        self.decays: dict[typing.Hashable, t.Vector] = {}
 
     def compute(
         self,

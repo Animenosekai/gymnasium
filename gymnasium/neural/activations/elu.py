@@ -1,5 +1,5 @@
-from gymnasium.differentiable import Differentiable
 from gymnasium import np
+from gymnasium.differentiable import Differentiable
 
 
 class ELU(Differentiable):

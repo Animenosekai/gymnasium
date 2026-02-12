@@ -46,10 +46,16 @@ class Linear(WeightedLayer):
         db = normalization * np.sum(errors, axis=0)
         # Save the parameters' gradient
         self.weights = optimizer.compute(
-            self.generate_id("weight"), self.weights, dw, state
+            self.generate_id("weight"),
+            self.weights,
+            dw,
+            state,
         )
         self.biases = optimizer.compute(
-            self.generate_id("bias"), self.biases, db, state
+            self.generate_id("bias"),
+            self.biases,
+            db,
+            state,
         )
         # Return the new downstream gradient
         return np.dot(errors, self.weights.T)

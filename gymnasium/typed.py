@@ -2,6 +2,7 @@ import typing
 
 import numpy
 import numpy.typing as npt
+
 from gymnasium.state import StateType
 
 T = typing.TypeVar("T")

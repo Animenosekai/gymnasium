@@ -2,6 +2,7 @@
 
 import typing
 from typing import Any
+
 from gymnasium.neural.states import State, StateType, TrainingState
 
 
@@ -15,7 +16,7 @@ class Report:
         """Initializing a report"""
         self.sessions = []
 
-    def log(self, state: State, *msgs: Any, **kwargs: Any):
+    def log(self, state: State, *msgs: Any, **kwargs: Any) -> None:
         """
         When the network logs a message.
 
@@ -27,7 +28,6 @@ class Report:
         *msgs: Iterable[str]
             The messages to log.
         """
-        pass
 
     def __call__(self, state: State, *msgs: Any, **kwargs: Any) -> Any:
         """
@@ -45,7 +45,7 @@ class Report:
         """
         return self.log(state, *msgs, **kwargs)
 
-    def debug(self, state: State, *msgs: Any, **kwargs: Any):
+    def debug(self, state: State, *msgs: Any, **kwargs: Any) -> None:
         """
         When the network debugs a message.
 
@@ -55,9 +55,8 @@ class Report:
         message: str
             The message that was logged.
         """
-        pass
 
-    def warn(self, state: State, *msgs: Any, **kwargs: Any):
+    def warn(self, state: State, *msgs: Any, **kwargs: Any) -> None:
         """
         When the network warns the user.
 
@@ -67,9 +66,8 @@ class Report:
         message: str
             The message that was logged.
         """
-        pass
 
-    def error(self, state: State, error: Exception, *msgs: Any, **kwargs: Any):
+    def error(self, state: State, error: Exception, *msgs: Any, **kwargs: Any) -> None:
         """
         When an error occurs.
 
@@ -79,9 +77,8 @@ class Report:
         error: Exception
             The error that occurred.
         """
-        pass
 
-    def handshake(self, state: State):
+    def handshake(self, state: State) -> None:
         """
         The first contact between the network and the reporter.
 
@@ -91,7 +88,7 @@ class Report:
         """
         self.sessions.append(state)
 
-    def end(self, state: State):
+    def end(self, state: State) -> None:
         """
         When the network ends.
 
@@ -123,7 +120,7 @@ R = typing.TypeVar("R", bound=Report)
 Reporter = typing.Union[VoidReport, R]
 
 
-def reportable(state_type: typing.Type[StateType] = State):
+def reportable(state_type: type[StateType] = State):
     """
     A decorator that makes a high-level function reportable.
 
@@ -167,7 +164,7 @@ def reportable(state_type: typing.Type[StateType] = State):
 
 
 class TrainingReport(Report):
-    def input_validation(self, state: TrainingState):
+    def input_validation(self, state: TrainingState) -> None:
         """
         When the network starts to validate the input.
 
@@ -175,9 +172,8 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        pass
 
-    def finished_input_validation(self, state: TrainingState):
+    def finished_input_validation(self, state: TrainingState) -> None:
         """
         When the network finishes validating the input.
 
@@ -185,9 +181,8 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        pass
 
-    def new_epoch(self, state: TrainingState):
+    def new_epoch(self, state: TrainingState) -> None:
         """
         Start a new epoch.
 
@@ -198,9 +193,8 @@ class TrainingReport(Report):
         epochs: int
         session: UUID
         """
-        ...
 
-    def new_batch(self, state: TrainingState):
+    def new_batch(self, state: TrainingState) -> None:
         """
         Start a new batch.
 
@@ -212,9 +206,8 @@ class TrainingReport(Report):
         size: int
         session: UUID
         """
-        ...
 
-    def new_step(self, state: TrainingState):
+    def new_step(self, state: TrainingState) -> None:
         """
         Start a new step.
 
@@ -222,9 +215,8 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        ...
 
-    def calculating_loss(self, state: TrainingState):
+    def calculating_loss(self, state: TrainingState) -> None:
         """
         Start a new loss.
 
@@ -232,9 +224,8 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        ...
 
-    def calculating_accuracy(self, state: TrainingState):
+    def calculating_accuracy(self, state: TrainingState) -> None:
         """
         Start a new accuracy.
 
@@ -242,9 +233,8 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        ...
 
-    def new_loss(self, state: TrainingState):
+    def new_loss(self, state: TrainingState) -> None:
         """
         When the network calculated the loss.
 
@@ -252,9 +242,8 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        ...
 
-    def new_accuracy(self, state: TrainingState):
+    def new_accuracy(self, state: TrainingState) -> None:
         """
         When the network calculated the accuracy.
 
@@ -262,4 +251,3 @@ class TrainingReport(Report):
         ----------
         state: State
         """
-        ...

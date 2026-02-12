@@ -3,15 +3,15 @@ import argparse
 from etiquette import __version__
 
 
-def main():
+def main() -> None:
     """"""
     print("hello world")
 
 
-def entry():
+def entry() -> None:
     """"""
     parser = argparse.ArgumentParser(
-        description="A simple and straightforward macine larning framework"
+        description="A simple and straightforward macine larning framework",
     )
     parser.add_argument("--version", "-v", action="version", version=__version__)
     args = parser.parse_args()

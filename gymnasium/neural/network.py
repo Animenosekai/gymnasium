@@ -45,11 +45,11 @@ class Network:
         state: TrainingState,
         training_set: Set,
         epochs: t.AdaptiveParameter[int, TrainingState],
-        validation_set: typing.Union[Set, float] = 0.2,
+        validation_set: Set | float = 0.2,
         batch_size: t.AdaptiveParameter[int, TrainingState] = 1,
         regularization: RegularizationMethod = Disabled,
         report: Reporter[TrainingReport] = VoidReport(),
-    ):
+    ) -> None:
         """
         Train the network.
 
@@ -74,7 +74,8 @@ class Network:
             # If `validation_set` is a float, then it must be a percentage
             # of the training data to use for validation
             state.sets.training, state.sets.validation = training_set.partition(
-                1 - validation_set, validation_set
+                1 - validation_set,
+                validation_set,
             )
         else:
             state.sets.training = training_set
@@ -126,7 +127,7 @@ class Network:
         set: Set,
         state: TrainingState,
         regularization: RegularizationMethod = Disabled,
-    ) -> typing.Tuple[typing.Iterable, typing.Iterable]:
+    ) -> tuple[typing.Iterable, typing.Iterable]:
         """
         Compute the gradients.
 
@@ -221,17 +222,15 @@ class Network:
     predict = forward
     __call__ = forward
 
-    def dumps(self):
+    def dumps(self) -> None:
         """"""
-        pass
 
-    def dump(self, file):
+    def dump(self, file) -> None:
         """
         Parameters
         ----------
         file
         """
-        pass
 
     @classmethod
     def loads(self, data: bytes):
@@ -240,7 +239,6 @@ class Network:
         ----------
         data: bytes
         """
-        pass
 
     @classmethod
     def load(self, file):
@@ -249,4 +247,3 @@ class Network:
         ----------
         file
         """
-        pass

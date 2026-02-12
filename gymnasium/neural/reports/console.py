@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, NoReturn
 
 from gymnasium.neural.report import Report, TrainingReport
 from gymnasium.neural.states import State, TrainingState
@@ -8,16 +8,17 @@ class ConsoleReport(TrainingReport, Report):
     """
     A report that outputs to the console.
 
-    Raises
+    Raises:
     ------
-    error
+
+    Error:
     """
 
     def __init__(self) -> None:
         """"""
         super().__init__()
 
-    def log(self, state: State, *msgs: Any, **kwargs: Any):
+    def log(self, state: State, *msgs: Any, **kwargs: Any) -> None:
         """
         Parameters
         ----------
@@ -32,7 +33,7 @@ class ConsoleReport(TrainingReport, Report):
             **kwargs,
         )
 
-    def debug(self, state: State, *msgs: Any, **kwargs: Any):
+    def debug(self, state: State, *msgs: Any, **kwargs: Any) -> None:
         """
         Parameters
         ----------
@@ -44,7 +45,7 @@ class ConsoleReport(TrainingReport, Report):
         session = str(state.id).partition("-")[0]
         print(f"(gymnasium) 💻 Session {session}:", *msgs, **kwargs)
 
-    def warn(self, state: State, *msgs: Any, **kwargs: Any):
+    def warn(self, state: State, *msgs: Any, **kwargs: Any) -> None:
         """
         Parameters
         ----------
@@ -56,7 +57,13 @@ class ConsoleReport(TrainingReport, Report):
         session = str(state.id).partition("-")[0]
         print(f"(gymnasium) ⚠️ Session {session}:", *msgs, **kwargs)
 
-    def error(self, state: State, error: Exception, *msgs: Any, **kwargs: Any):
+    def error(
+        self,
+        state: State,
+        error: Exception,
+        *msgs: Any,
+        **kwargs: Any,
+    ) -> NoReturn:
         """
         Parameters
         ----------
@@ -73,7 +80,7 @@ class ConsoleReport(TrainingReport, Report):
         print(f"(gymnasium) ❌ Session {session}:", *msgs, **kwargs)
         raise error
 
-    def handshake(self, state: State):
+    def handshake(self, state: State) -> None:
         """
         Parameters
         ----------
@@ -99,7 +106,7 @@ class ConsoleReport(TrainingReport, Report):
         """
         return self.debug(state, "✅ Finished input validation")
 
-    def new_epoch(self, state: TrainingState):
+    def new_epoch(self, state: TrainingState) -> None:
         """
         Parameters
         ----------
@@ -107,7 +114,7 @@ class ConsoleReport(TrainingReport, Report):
         """
         self.debug(state, f"🔄 Epoch {state.epoch}/{state.hyper.epochs}")
 
-    def new_batch(self, state: TrainingState):
+    def new_batch(self, state: TrainingState) -> None:
         """
         Parameters
         ----------
@@ -119,7 +126,7 @@ class ConsoleReport(TrainingReport, Report):
             end="\r",
         )
 
-    def calculating_loss(self, state: TrainingState):
+    def calculating_loss(self, state: TrainingState) -> None:
         """
         Parameters
         ----------
@@ -128,7 +135,7 @@ class ConsoleReport(TrainingReport, Report):
         self.debug(state, "")
         self.debug(state, "📊 Calculating loss")
 
-    def new_loss(self, state: TrainingState):
+    def new_loss(self, state: TrainingState) -> None:
         """
         Parameters
         ----------
@@ -136,7 +143,7 @@ class ConsoleReport(TrainingReport, Report):
         """
         self.debug(state, f"📉 Calculated loss: {state.losses[-1]}")
 
-    def calculating_accuracy(self, state: TrainingState):
+    def calculating_accuracy(self, state: TrainingState) -> None:
         """
         Parameters
         ----------
@@ -144,7 +151,7 @@ class ConsoleReport(TrainingReport, Report):
         """
         self.debug(state, "📊 Calculating accuracy")
 
-    def new_accuracy(self, state: TrainingState):
+    def new_accuracy(self, state: TrainingState) -> None:
         """
         Parameters
         ----------
