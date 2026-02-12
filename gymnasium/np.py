@@ -10,22 +10,24 @@ import os
 import typing as pytyping
 from typing import NoReturn
 
+from numpy import seterr as _np_seterr
+
 from gymnasium import typed as t
+
+seterr = _np_seterr
 
 
 def _load_numpy_symbols() -> None:
-    import numpy as _np
+    import numpy as np
 
-    for name in dir(_np):
+    for name in dir(np):
         if not name.startswith("_"):
-            globals()[name] = getattr(_np, name)
+            globals()[name] = getattr(np, name)
 
 
 def _install_numpy_backend() -> None:
     global JAX, grad, jit
     _load_numpy_symbols()
-
-    from numpy import seterr
 
     JAX = False
 
@@ -54,7 +56,7 @@ def _install_numpy_backend() -> None:
 
     import warnings
 
-    JIT_WARNING_SHOWED = False
+    jit_warning_shown = False
 
     def jit(func: pytyping.Callable) -> pytyping.Callable:
         """
@@ -71,16 +73,16 @@ def _install_numpy_backend() -> None:
             The original function.
 
         """
-        nonlocal JIT_WARNING_SHOWED
-        if not JIT_WARNING_SHOWED:
+        nonlocal jit_warning_shown
+        if not jit_warning_shown:
             warnings.warn(
                 "The `jit` function requires JAX. The JIT compilation is skipped.",
                 stacklevel=2,
             )
-            JIT_WARNING_SHOWED = True
+            jit_warning_shown = True
         return func
 
-    globals().update({"seterr": seterr})
+    globals().update({"seterr": _np_seterr})
 
 
 def _install_jax_backend() -> None:
@@ -88,10 +90,9 @@ def _install_jax_backend() -> None:
     from jax import grad, jit
 
     _load_numpy_symbols()
-    from numpy import seterr
 
     JAX = True
-    globals().update({"seterr": seterr})
+    globals().update({"seterr": _np_seterr})
 
 
 _backend = os.environ.get("GYMNASIUM_BACKEND", "").strip().lower()

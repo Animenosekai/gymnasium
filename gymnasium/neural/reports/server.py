@@ -26,8 +26,10 @@ except ImportError:
     class WebSocket:
         """Dummy WebSocket class."""
 
-    class WebSocketDisconnect(Exception):
+    class WebSocketDisconnectError(Exception):
         """Dummy WebSocketDisconnect exception."""
+
+    WebSocketDisconnect = WebSocketDisconnectError
 
     class BaseModel:
         """Dummy BaseModel class."""

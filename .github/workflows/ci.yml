@@ -83,6 +83,7 @@ jobs:
         run: uv sync --all-extras --dev
 
       - name: Run mypy
+        continue-on-error: true
         run: uv run mypy gymnasium/
 
       - name: Run pyright

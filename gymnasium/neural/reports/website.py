@@ -45,6 +45,7 @@ class WebsiteReporter(ServerReporter):
         self,
         host: str = "127.0.0.1",
         port: int = 8000,
+        *,
         auto_open: bool = True,
     ) -> None:
         """
