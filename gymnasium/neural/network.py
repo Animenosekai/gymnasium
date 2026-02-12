@@ -4,6 +4,7 @@ from gymnasium import np
 from gymnasium import typed as t
 from gymnasium.neural.layer import Layer
 from gymnasium.neural.losses import LossFunction, MeanSquareLoss
+from gymnasium.neural.metric import Accuracy, Precision, Recall
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.optimizers import Adam
 from gymnasium.neural.regularizations import Disabled, RegularizationMethod
@@ -191,9 +192,7 @@ class Network:
             The accuracy.
         """
         outputs = self.forward(set.inputs)
-        return 0
-        # return np.max(absolute).item() - np.mean(np.abs(outputs - set.expected)).item()
-        # return np.mean(np.argmax(outputs, axis=0) == np.argmax(set.expected, axis=0))
+        return Accuracy().compute(outputs, set.expected)
 
     def recall(self, set: Set) -> float:
         """
@@ -205,7 +204,8 @@ class Network:
         -------
         float
         """
-        return 1.0
+        outputs = self.forward(set.inputs)
+        return Recall().compute(outputs, set.expected)
 
     def precision(self, set: Set) -> float:
         """
@@ -217,7 +217,8 @@ class Network:
         -------
         float
         """
-        return 1.0
+        outputs = self.forward(set.inputs)
+        return Precision().compute(outputs, set.expected)
 
     predict = forward
     __call__ = forward
