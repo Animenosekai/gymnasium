@@ -56,6 +56,10 @@ class TqdmReporter(TrainingReport):
 
     def new_batch(self, state: TrainingState) -> None:
         if self.batch_pbar is not None:
+            if state.pause:
+                self.batch_pbar.set_description(f"Epoch {state.epoch} [PAUSED]")
+            else:
+                self.batch_pbar.set_description(f"Epoch {state.epoch}")
             self.batch_pbar.update(1)
 
     def new_accuracy(self, state: TrainingState) -> None:

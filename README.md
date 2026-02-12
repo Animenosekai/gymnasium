@@ -85,8 +85,8 @@ network.dump("my_model.npz")
 ### JAX Engine
 If `jax` and `jaxlib` are installed, Gymnasium will automatically use JAX for array operations (via `gymnasium.np`). You can force the backend by setting the `GYMNASIUM_BACKEND` environment variable.
 
-### Remote Monitoring
-Start a web server to monitor your training from anywhere:
+### Remote Monitoring & Control
+Start a web server to monitor and control your training from anywhere:
 
 ```python
 from gymnasium.neural.reports import ServerReporter
@@ -96,7 +96,13 @@ from gymnasium.neural.reports import ServerReporter
 with ServerReporter(host="127.0.0.1", port=8000) as reporter:
     network.train(dataset=train_set, report=reporter)
 ```
-Then visit `http://127.0.0.1:8000/state` to see the current training progress in JSON format.
+Then visit `http://127.0.0.1:8000/state` for status, or use the interactive endpoints:
+- `POST /pause`: Pause training.
+- `POST /resume`: Resume training.
+- `POST /stop`: Stop training comfortably.
+- `POST /save?path=my_model.npz`: Save the model mid-training.
+- `POST /hyper/learning_rate?value=0.01`: Change learning rate on the fly.
+- `WS /ws`: Stream real-time updates via WebSockets.
 
 ## References
 

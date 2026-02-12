@@ -39,7 +39,7 @@ class MatplotlibReporter(TrainingReport):
     def handshake(self, state: TrainingState) -> None:  # type: ignore
         super().handshake(state)
         self.fig, (self.ax_loss, self.ax_acc) = plt.subplots(1, 2, figsize=(12, 5))
-        self.fig.suptitle("Training Progress")
+        self.fig.suptitle("Training Progress (P: Pause, S: Save, Q: Stop)")
 
         self.ax_loss.set_title("Loss")
         self.ax_loss.set_xlabel("Epoch")
@@ -48,6 +48,21 @@ class MatplotlibReporter(TrainingReport):
         self.ax_acc.set_title("Accuracy")
         self.ax_acc.set_xlabel("Epoch")
         self.ax_acc.set_ylabel("Accuracy")
+
+        # Key press events
+        def on_key(event):
+            if event.key == "p":
+                state.pause = not state.pause
+                status = "Paused" if state.pause else "Resumed"
+                print(f"[Matplotlib] Training {status}")
+            elif event.key == "s":
+                state.save_path = "matplotlib_checkpoint.npz"
+                print(f"[Matplotlib] Save requested at {state.save_path}")
+            elif event.key == "q" or event.key == "escape":
+                state.stop = True
+                print("[Matplotlib] Stop requested")
+
+        self.fig.canvas.mpl_connect("key_press_event", on_key)
 
         plt.tight_layout()
 

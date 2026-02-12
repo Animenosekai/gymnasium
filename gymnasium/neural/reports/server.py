@@ -7,6 +7,7 @@ import typing
 try:
     import uvicorn
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+    from fastapi.responses import FileResponse
     from pydantic import BaseModel
 
     _HAS_SERVER = True
@@ -19,6 +20,8 @@ except ImportError:
     class WebSocketDisconnect(Exception): ...  # type: ignore
 
     class BaseModel: ...  # type: ignore
+
+    class FileResponse: ...  # type: ignore
 
     _HAS_SERVER = False
 
@@ -33,10 +36,16 @@ if _HAS_SERVER:
         losses: list[float]
         accuracies: list[float]
         status: str
+        is_paused: bool
+        is_stopped: bool
+        learning_rate: float
+        batch_size: int
 
+    class ServerInfoModel(BaseModel):
+        """Standard model for the server info"""
 
-from gymnasium.neural.report import TrainingReport
-from gymnasium.neural.states import TrainingState
+        version: str
+        endpoints: dict[str, str]
 
 
 class ServerReporter(TrainingReport):
@@ -59,19 +68,133 @@ class ServerReporter(TrainingReport):
             "losses": [],
             "accuracies": [],
             "status": "initializing",
+            "is_paused": False,
+            "is_stopped": False,
+            "learning_rate": 0.0,
+            "batch_size": 0,
         }
+        self.training_state: TrainingState | None = None
         self.server_instance: uvicorn.Server | None = None
         self._setup_routes()
         self.server_thread: threading.Thread | None = None
 
     def _setup_routes(self) -> None:
-        @self.app.get("/")
-        async def read_root() -> dict[str, str]:
-            return {"message": "Gymnasium Training Server is running"}
+        @self.app.get("/", response_model=ServerInfoModel)
+        async def read_root() -> ServerInfoModel:
+            return ServerInfoModel(
+                version=__version__,
+                endpoints={
+                    "GET /": "Get server information and endpoints",
+                    "GET /version": "Get the current version of the framework",
+                    "GET /state": "Get the current training state",
+                    "GET /download": "Download the latest model checkpoint",
+                    "POST /pause": "Pause the training process",
+                    "POST /resume": "Resume the training process",
+                    "POST /stop": "Gracefully stop the training process",
+                    "POST /save": "Trigger a model save/checkpointing",
+                    "POST /hyper/learning_rate": "Update the learning rate on the fly",
+                    "POST /hyper/batch_size": "Update the batch size on the fly",
+                    "POST /hyper/epochs": "Update the total number of epochs",
+                    "DELETE /": "Shutdown the training server",
+                    "WS /ws": "Real-time WebSocket stream of the training state",
+                },
+            )
+
+        @self.app.get("/version")
+        async def get_version() -> dict[str, str]:
+            return {"version": __version__}
+
+        @self.app.get("/download")
+        async def download_model() -> FileResponse:
+            import os
+            import tempfile
+
+            path = "active_model_download.npz"
+            if self.training_state:
+                # We save to a temporary location to avoid collision
+                temp_dir = tempfile.gettempdir()
+                path = os.path.join(temp_dir, "gymnasium_checkpoint.npz")
+                # Need to use the Network instance which is in the handshake state usually
+                # But state doesn't have network. We can get it from the reportable logic
+                # or just have the reporter hold a reference to the network.
+                # Since we don't have the network ref here easily, we'll suggest adding it.
+                # However, we can use the save_path mechanism we already have.
+                self.training_state.save_path = path
+
+                # Wait a bit for the background loop to catch it
+                import time
+
+                start_wait = time.time()
+                while (
+                    self.training_state.save_path is not None
+                    and time.time() - start_wait < 5
+                ):
+                    await asyncio.sleep(0.1)
+
+            if os.path.exists(path):
+                return FileResponse(
+                    path,
+                    media_type="application/octet-stream",
+                    filename="model_checkpoint.npz",
+                )
+            return {"error": "No model found or training not started"}  # type: ignore
 
         @self.app.get("/state", response_model=TrainingStateModel)
         async def get_state() -> TrainingStateModel:
             return TrainingStateModel(**self.state_data)
+
+        @self.app.post("/pause")
+        async def pause_training() -> dict[str, str]:
+            if self.training_state:
+                self.training_state.pause = True
+                self.state_data["is_paused"] = True
+                return {"message": "Training paused"}
+            return {"error": "No training session active"}
+
+        @self.app.post("/resume")
+        async def resume_training() -> dict[str, str]:
+            if self.training_state:
+                self.training_state.pause = False
+                self.state_data["is_paused"] = False
+                return {"message": "Training resumed"}
+            return {"error": "No training session active"}
+
+        @self.app.post("/stop")
+        async def stop_training() -> dict[str, str]:
+            if self.training_state:
+                self.training_state.stop = True
+                self.state_data["is_stopped"] = True
+                return {"message": "Training stop requested"}
+            return {"error": "No training session active"}
+
+        @self.app.post("/save")
+        async def save_network(path: str = "checkpoint.npz") -> dict[str, str]:
+            if self.training_state:
+                self.training_state.save_path = path
+                return {"message": f"Save requested at {path}"}
+            return {"error": "No training session active"}
+
+        @self.app.post("/hyper/learning_rate")
+        async def set_learning_rate(value: float) -> dict[str, str]:
+            if self.training_state:
+                self.training_state.hyper.set_learning_rate(value)
+                return {"message": f"Learning rate set to {value}"}
+            return {"error": "No training session active"}
+
+        @self.app.post("/hyper/batch_size")
+        async def set_batch_size(value: int) -> dict[str, str]:
+            if self.training_state:
+                self.training_state.hyper.set_batch_size(value)
+                return {"message": f"Batch size set to {value}"}
+            return {"error": "No training session active"}
+
+        @self.app.post("/hyper/epochs")
+        async def set_epochs(value: int) -> dict[str, str]:
+            if self.training_state:
+                self.training_state.hyper.set_epochs(value)
+                self.state_data["total_epochs"] = value
+                return {"message": f"Total epochs set to {value}"}
+            return {"error": "No training session active"}
 
         @self.app.delete("/", status_code=202)
         async def kill_server() -> dict[str, str]:
@@ -84,15 +207,26 @@ class ServerReporter(TrainingReport):
             await websocket.accept()
             last_epoch = -1
             last_batch = -1
+            last_paused = False
+            last_stopped = False
             try:
                 while True:
                     current_epoch = self.state_data["epoch"]
                     current_batch = self.state_data["batch"]
+                    current_paused = self.state_data["is_paused"]
+                    current_stopped = self.state_data["is_stopped"]
 
-                    if current_epoch != last_epoch or current_batch != last_batch:
+                    if (
+                        current_epoch != last_epoch
+                        or current_batch != last_batch
+                        or current_paused != last_paused
+                        or current_stopped != last_stopped
+                    ):
                         await websocket.send_json(self.state_data)
                         last_epoch = current_epoch
                         last_batch = current_batch
+                        last_paused = current_paused
+                        last_stopped = current_stopped
 
                     await asyncio.sleep(0.1)
             except WebSocketDisconnect:
@@ -110,6 +244,7 @@ class ServerReporter(TrainingReport):
 
     def handshake(self, state: TrainingState) -> None:  # type: ignore
         super().handshake(state)
+        self.training_state = state
         self.state_data["status"] = "training"
         self.server_thread = threading.Thread(target=self._run_server, daemon=True)
         self.server_thread.start()
@@ -124,6 +259,8 @@ class ServerReporter(TrainingReport):
 
     def new_batch(self, state: TrainingState) -> None:
         self.state_data["batch"] = state.batch
+        self.state_data["learning_rate"] = state.hyper.learning_rate
+        self.state_data["batch_size"] = state.hyper.batch_size
 
     def new_accuracy(self, state: TrainingState) -> None:
         self.state_data["losses"] = state.losses

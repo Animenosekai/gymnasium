@@ -142,6 +142,11 @@ class TrainingState(State):
     losses: list[float] = dataclasses.field(default_factory=list)
     accuracies: list[float] = dataclasses.field(default_factory=list)
 
+    # Controls
+    stop: bool = False
+    pause: bool = False
+    save_path: str | None = None
+
     @property
     def hyper(self) -> HyperProxy:
         """

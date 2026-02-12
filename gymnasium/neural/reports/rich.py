@@ -1,5 +1,6 @@
 """Rich reporter"""
 
+import threading
 import typing
 
 try:
@@ -50,26 +51,57 @@ class RichReporter(TrainingReport):
 
         self.epoch_task: typing.Any | None = None
         self.batch_task: typing.Any | None = None
+        self._stop_event = threading.Event()
 
-    def _create_progress(self) -> Progress:
-        return Progress(
-            SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
-            BarColumn(),
-            TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-            TimeRemainingColumn(),
-            console=self.console,
+    def _listen_for_keys(self, state: TrainingState) -> None:
+        """
+        A simple keyboard listener for the console.
+        Note: This is basic and might not catch all keys across all OSs,
+        but provides a way to interact without heavy dependencies.
+        """
+        import sys
+
+        self.console.print(
+            "[dim]Press 'p' + Enter to Pause, 's' + Enter to Save, 'q' + Enter to Stop[/dim]",
         )
+        while not self._stop_event.is_set():
+            if state.stop:
+                break
+            try:
+                # Use a small timeout or just block if it's a daemon thread
+                line = sys.stdin.readline().strip().lower()
+                if line == "p":
+                    state.pause = not state.pause
+                    self.console.print(
+                        f"[bold yellow]Training {'paused' if state.pause else 'resumed'}[/bold yellow]",
+                    )
+                elif line == "s":
+                    state.save_path = "rich_checkpoint.npz"
+                    self.console.print(
+                        f"[bold cyan]Save requested at {state.save_path}[/bold cyan]",
+                    )
+                elif line == "q":
+                    state.stop = True
+                    self.console.print("[bold red]Stop requested[/bold red]")
+            except EOFError:
+                break
 
     def handshake(self, state: TrainingState) -> None:  # type: ignore
         super().handshake(state)
         self.console.print(
-            Panel("[bold blue]Gymnasium training session started[/bold blue]"),
+            Panel(
+                "[bold blue]Gymnasium training session started[/bold blue]\n"
+                "[dim]Status flags: state.pause, state.stop, state.save_path[/dim]",
+            ),
         )
 
         self.overall_progress = self._create_progress()
         self.epoch_task = self.overall_progress.add_task("Total Epochs", total=0)
-        self.batch_task = self.overall_progress.add_task("Current Epoch", total=0)
+        self.batch_task = self.overall_progress.add_task(
+            "Current Epoch",
+            total=0,
+            status="",
+        )
 
         self.live = Live(
             self.overall_progress,
@@ -77,6 +109,13 @@ class RichReporter(TrainingReport):
             refresh_per_second=10,
         )
         self.live.start()
+
+        # Start keyboard listener
+        threading.Thread(
+            target=self._listen_for_keys,
+            args=(state,),
+            daemon=True,
+        ).start()
 
     def input_validation(self, state: TrainingState) -> None:
         self.console.print("[yellow]Validating input patterns...[/yellow]")
@@ -110,7 +149,17 @@ class RichReporter(TrainingReport):
 
     def new_batch(self, state: TrainingState) -> None:
         if self.overall_progress and self.batch_task is not None:
-            self.overall_progress.update(self.batch_task, completed=state.batch)
+            status = ""
+            if state.pause:
+                status = "PAUSED"
+            elif state.stop:
+                status = "STOPPING"
+
+            self.overall_progress.update(
+                self.batch_task,
+                completed=state.batch,
+                status=status,
+            )
 
     def new_loss(self, state: TrainingState) -> None:
         pass
@@ -137,6 +186,7 @@ class RichReporter(TrainingReport):
                 self.live.console.print(table)
 
     def end(self, state: TrainingState) -> None:  # type: ignore
+        self._stop_event.set()
         if self.live:
             if self.overall_progress and self.epoch_task is not None:
                 self.overall_progress.update(

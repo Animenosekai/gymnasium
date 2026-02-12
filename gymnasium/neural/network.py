@@ -88,7 +88,12 @@ class Network:
         state.hyper.set_epochs(epochs)
         state.hyper.set_batch_size(batch_size)
         report.finished_input_validation(state)
+        import time
+
         while state.hyper.epochs - state.epoch > 0:
+            if state.stop:
+                break
+
             # An epoch is a single pass through the training data
             state.epoch += 1
             report.new_epoch(state)
@@ -103,9 +108,25 @@ class Network:
                 else []
             )
             for batch in training_batches:
+                if state.stop:
+                    break
+
+                while state.pause:
+                    if state.stop:
+                        break
+                    time.sleep(0.1)
+
+                if state.save_path:
+                    self.dump(state.save_path)
+                    state.save_path = None
+
                 state.batch += 1
                 report.new_batch(state)
                 self.backprop(batch, state, regularization)
+
+            if state.stop:
+                break
+
             # compute validation loss and accuracy
             if state.sets.validation:
                 report.calculating_loss(state)
