@@ -4,8 +4,7 @@ from gymnasium.neural.states import TrainingState
 
 
 class Disabled(Regularization):
-    @classmethod
-    def factor(cls, state: TrainingState):
+    def factor(self, state: TrainingState) -> int:
         """
         Parameters
         ----------
@@ -13,8 +12,7 @@ class Disabled(Regularization):
         """
         return 0
 
-    @classmethod
-    def bias(cls, state: TrainingState, layer: WeightedLayer):
+    def bias(self, state: TrainingState, layer: WeightedLayer) -> int:
         """
         Parameters
         ----------

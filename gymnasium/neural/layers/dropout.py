@@ -2,9 +2,13 @@ import dataclasses
 
 from gymnasium import np
 from gymnasium import typed as t
-from gymnasium.neural.layer import Layer
+from gymnasium.neural.layer import Cache, Layer
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.states.training import TrainingState
+
+
+class DropoutCache(Cache):
+    mask: t.Tensor
 
 
 def dropout(tensor: t.Tensor, probability=0.5):
@@ -15,14 +19,13 @@ def dropout(tensor: t.Tensor, probability=0.5):
     ----------
     tensor: t.Tensor
     probability: default = 0.5
-    t
     """
     # Randomly generates number following a uniform distribution between [0, 1]
     probabilities = np.random.uniform(low=0.0, high=1.0, size=tensor.shape)
     # Generate a mask of (0, 1). 0 means probabilities[index] > probability, 1 else.
     mask = np.where(probabilities > probability, 0, 1)
     # Applies the mask to the tensor to get the dropout (elementwise multiplication)
-    return t * mask
+    return tensor * mask, mask
 
 
 @dataclasses.dataclass
@@ -34,6 +37,7 @@ class Dropout(Layer):
     """
 
     probability: float = 0.5
+    cache: DropoutCache = dataclasses.field(default_factory=DropoutCache)
 
     def forward(self, inputs):
         """
@@ -42,7 +46,9 @@ class Dropout(Layer):
         inputs
         """
         scale = 1 / (1 - self.probability) if self.probability < 1 else 0
-        return scale * dropout(inputs, self.probability)
+        output, mask = dropout(inputs, self.probability)
+        self.cache.mask = mask
+        return scale * output
 
     def backward(
         self,
@@ -61,4 +67,5 @@ class Dropout(Layer):
         -------
         np.ndarray
         """
-        return errors
+        scale = 1 / (1 - self.probability) if self.probability < 1 else 0
+        return errors * self.cache.mask * scale

@@ -25,7 +25,6 @@ class L1(Regularization):
         super().__init__()
         self.l1_lambda = l1_lambda
 
-    @classmethod
     def factor(self, state: TrainingState):
         """
         Parameters
@@ -35,7 +34,6 @@ class L1(Regularization):
         """
         return self.l1_lambda
 
-    @classmethod
     def bias(self, state: TrainingState, layer: WeightedLayer):
         """
         Parameters

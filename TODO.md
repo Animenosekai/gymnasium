@@ -1,0 +1,35 @@
+# TODO
+
+## Critical Fixes
+
+- [x] Fix gymnasium.np wrapper to export all NumPy functions
+- [x] Fix Adam optimizer iteration count (self.t)
+- [x] Fix Dropout layer (mask and backward pass)
+- [x] Fix L1/L2 regularization (instance vs class methods)
+- [x] Fix WeightedLayer ID initialization
+
+## API Consistency
+
+- Unify Differentiable interface (classmethod vs instance)
+- Fix Selu/SELU naming consistency
+
+## Feature Completion
+
+- Implement accuracy, recall, and precision metrics
+- Implement model saving and loading
+- Implement matplotlib, rich, tqdm, and server reporters
+- Implement MNIST dataset loader
+- Populate gymnasium.py API
+
+## Project Identity & Cleanup
+
+- Update repository URL in gymnasium/__info__.py
+- Remove etiquette references in gymnasium/__main__.py
+- Fix typos like "macine larning"
+- Clean up binary artifacts and update .gitignore
+- Complete README.md and API docs
+
+## Testing
+
+- Add unit tests for layers and activations
+- Create MNIST training example

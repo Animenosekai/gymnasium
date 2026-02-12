@@ -58,9 +58,9 @@ class Adam(Optimizer):
 
         # iter
         momentum = beta1 * momentum + (1 - beta1) * gradient
-        momentum_t = momentum / (1 - beta1**t)
+        momentum_t = momentum / (1 - beta1**self.t)
         velocity = beta2 * velocity + (1 - beta2) * gradient**2
-        velocity_t = velocity / (1 - beta2**t)
+        velocity_t = velocity / (1 - beta2**self.t)
         # Update the cache
         self.velocities[id] = velocity
         self.momentum[id] = momentum

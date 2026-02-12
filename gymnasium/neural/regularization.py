@@ -21,13 +21,11 @@ class Regularization(abc.ABC):
     NotImplementedError
     """
 
-    @classmethod
     @abc.abstractmethod
-    def factor(cls, state: TrainingState) -> float:
+    def factor(self, state: TrainingState) -> float:
         """
         Parameters
         ----------
-        cls
         state: State | TrainingState
 
         Raises
@@ -36,13 +34,11 @@ class Regularization(abc.ABC):
         """
         raise NotImplementedError
 
-    @classmethod
     @abc.abstractmethod
-    def bias(cls, state: TrainingState, layer: WeightedLayer) -> float:
+    def bias(self, state: TrainingState, layer: WeightedLayer) -> float:
         """
         Parameters
         ----------
-        cls
         state: State | TrainingState
         layer: Layer
 

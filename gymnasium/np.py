@@ -3,11 +3,11 @@ from typing import NoReturn
 JAX = False
 if JAX:
     from jax import grad, jit
+    from numpy import *
     from numpy import seterr
 else:  # type: ignore
-    from numpy import (
-        seterr,
-    )  # type: ignore
+    from numpy import *
+    from numpy import seterr  # type: ignore
 
     def grad(*args, **kwargs) -> NoReturn:  # type: ignore
         """

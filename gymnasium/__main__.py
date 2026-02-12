@@ -11,7 +11,7 @@ def main() -> None:
 def entry() -> None:
     """"""
     parser = argparse.ArgumentParser(
-        description="A simple and straightforward macine larning framework",
+        description="A simple and straightforward machine learning framework",
     )
     parser.add_argument("--version", "-v", action="version", version=__version__)
     args = parser.parse_args()

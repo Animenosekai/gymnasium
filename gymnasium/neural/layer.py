@@ -146,7 +146,13 @@ class WeightedLayer(Layer):
 
     weights: t.Array2D
     biases: t.Array1D
-    # activation: ActivationFunction = Identity
+    _id: typing.Hashable = dataclasses.field(default=None, init=False, repr=False)
+
+    def __post_init__(self):
+        # We don't call super().__init__ because Layer is not a dataclass
+        # and we want to avoid issues with dataclass's own init.
+        # The property `.id` will handle initialization if _id is None.
+        pass
 
     @classmethod
     def generate(
