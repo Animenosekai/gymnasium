@@ -13,8 +13,8 @@ A simple, lightweight, and fully-typed machine learning framework built from scr
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
-  - [Using uv (Recommended)](#using-uv-recommended)
-  - [Using pip](#using-pip)
+    - [Using uv (Recommended)](#using-uv-recommended)
+    - [Using pip](#using-pip)
   - [Development](#development)
 - [Usage](#usage)
   - [Quickstart](#quickstart)
@@ -35,13 +35,15 @@ A simple, lightweight, and fully-typed machine learning framework built from scr
 - **JAX Acceleration**: Optional JAX support for faster training on CPU, GPU, and TPU.
 - **Fully Typed**: Extensively typed with PEP 484/585/673/675, compatible with `mypy` and `pyright`.
 - **Modular Reporters**: Built-in support for multiple training reporters:
-  - `Rich`: Beautiful console progress bars and status updates.
-  - `Tqdm`: Classic progress bars for long-running tasks.
-  - `Matplotlib`: Real-time loss/accuracy plots.
-  - `Server (FastAPI)`: Remote monitoring via a web API.
+  - `ConsoleReport`: Basic console logging.
+  - `RichReporter`: Beautiful console progress bars and status updates.
+  - `TqdmReporter`: Classic progress bars for long-running tasks.
+  - `MatplotlibReporter`: Real-time loss/accuracy plots.
+  - `ServerReporter`: Remote monitoring via a web API (FastAPI).
+  - `WebsiteReporter`: Web-based training dashboard.
 - **Built-in Metrics**: Accuracy, Precision, Recall, and more.
-- **Persistence**: Save and load models using standard `.npz` and `.json` formats.
-- **Datasets**: Easy-to-use loaders for datasets like MNIST.
+- **Persistence**: Save and load models using compressed `.npz` files.
+- **Dataset Loaders**: Easy-to-use loaders for datasets like MNIST.
 
 ## Getting Started
 
@@ -59,7 +61,7 @@ Incompatible versions:     2.x
 
 ### Installation
 
-### Using uv (Recommended)
+#### Using uv (Recommended)
 
 ```bash
 # Core only
@@ -72,7 +74,7 @@ uv add gymnasium[rich,tqdm,matplotlib,server,jax]
 uv add gymnasium[all]
 ```
 
-### Using pip
+#### Using pip
 
 ```bash
 # Core only
@@ -108,11 +110,46 @@ $ source .venv/bin/activate
 python example.py
 ```
 
-Look at `example.py` for a complete example of defining a simple feedforward network, loading the MNIST dataset, and training with a reporter.
+Look at [example.py](example.py) for a complete example of defining a simple feedforward network, loading the MNIST dataset, and training with a reporter.
+
+```python
+from gymnasium import Network, load_mnist
+from gymnasium.neural.activations import ReLU, Softmax
+from gymnasium.neural.layers import ActivationLayer, Dropout, Linear
+from gymnasium.neural.losses import CrossEntropyLoss
+from gymnasium.neural.optimizers import Adam
+from gymnasium.neural.reports import TqdmReporter
+
+# Load MNIST dataset
+train_set, test_set = load_mnist("assets/mnist")
+
+# Build network
+network = Network(
+    layers=[
+        Linear(784, 128),
+        ActivationLayer(ReLU()),
+        Dropout(0.2),
+        Linear(128, 10),
+        ActivationLayer(Softmax()),
+    ],
+    loss_func=CrossEntropyLoss(),
+    optimizer=Adam(learning_rate=0.001),
+)
+
+# Train the network
+reporter = TqdmReporter()
+network.train(
+    training_set=train_set,
+    validation_set=test_set,
+    epochs=10,
+    batch_size=32,
+    report=reporter,
+)
+```
 
 ### Training Loop
 
-Gymnasium organizes training around a `Network` and `Dataset` abstraction. A typical workflow is:
+Gymnasium organizes training around a `Network` and `Set` abstraction. A typical workflow is:
 
 1. Build a network from layers.
 2. Load or create a dataset.
@@ -128,16 +165,19 @@ You can browse the concrete implementations in the neural package:
 
 ### Persistence
 
-Networks can be saved and loaded using the built-in persistence helpers. Models are stored as `.npz` and metadata in `.json`.
+Networks can be saved and loaded using the built-in persistence helpers. Models are stored as compressed `.npz` files with metadata.
 
 ```python
-network.save("my_model.npz")
+# Save model
+network.dump("my_model.npz")
+
+# Load model
 loaded = Network.load("my_model.npz")
 ```
 
 ### Reporters
 
-Reporters are pluggable and control how training progress is displayed. You can use a console reporter like `RichReporter`, a progress-bar reporter like `TqdmReporter`, or a remote reporter like `ServerReporter`.
+Reporters are pluggable and control how training progress is displayed. You can use a basic console reporter like `ConsoleReport`, a rich console reporter like `RichReporter`, a progress-bar reporter like `TqdmReporter`, a plotting reporter like `MatplotlibReporter`, or a remote reporter like `ServerReporter` or `WebsiteReporter`.
 
 ## Advanced Features
 
@@ -162,10 +202,16 @@ Start a web server to monitor and control your training from anywhere:
 ```python
 from gymnasium.neural.reports import ServerReporter
 
-# ... setup network ...
+# ... setup network and datasets ...
 
 with ServerReporter(host="127.0.0.1", port=8000) as reporter:
-    network.train(dataset=train_set, report=reporter)
+    network.train(
+        training_set=train_set,
+        validation_set=test_set,
+        epochs=10,
+        batch_size=32,
+        report=reporter,
+    )
 ```
 
 Then visit `http://127.0.0.1:8000/state` for status, or use the interactive endpoints:
