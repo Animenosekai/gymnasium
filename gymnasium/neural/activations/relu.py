@@ -150,7 +150,9 @@ class ReLU6(Differentiable):
         x[x < 0] = 0
         return np.where(x < 6, 1, 0)
 
+
 RectifiedLinearUnit6 = ReLU6
+
 
 class HardSwish(Differentiable):
     """
@@ -227,6 +229,6 @@ class SquaredReLU(Differentiable):
         """
         return np.where(x < 0, 0, 2 * x)
 
+
 SquaredRectifiedLinearUnit = SquaredReLU
 SquareReLU = SquaredReLU
-

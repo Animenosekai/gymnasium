@@ -7,8 +7,7 @@ from gymnasium.neural.losses import LossFunction, MeanSquareLoss
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.optimizers import Adam
 from gymnasium.neural.regularizations import Disabled, RegularizationMethod
-from gymnasium.neural.report import (Reporter, TrainingReport, VoidReport,
-                                     reportable)
+from gymnasium.neural.report import Reporter, TrainingReport, VoidReport, reportable
 from gymnasium.neural.set import Set
 from gymnasium.neural.states import TrainingState
 
@@ -251,4 +250,3 @@ class Network:
         file
         """
         pass
-

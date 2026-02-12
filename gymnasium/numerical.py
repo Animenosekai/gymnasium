@@ -28,6 +28,7 @@ class Function(abc.ABC):
         """
         pass
 
+
 class Constant(Function):
     def __init__(self, value):
         """
@@ -43,13 +44,15 @@ class Constant(Function):
     def differentiate(self):
         return 0
 
+
 class Variable(Function):
     def compute(self, x):
         return x
 
     def differentiate(self):
         return 1
-    
+
+
 class Add(Function):
     def __init__(self, a, b):
         """
@@ -67,8 +70,8 @@ class Add(Function):
     def differentiate(self):
         return self.a.differentiate() + self.b.differentiate()
 
+
 x = Variable()
 y = Add(x, x).compute(x=1)
 y = Add(x, x).differentiate(x=1)
 print(y)
-

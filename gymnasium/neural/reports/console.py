@@ -151,4 +151,3 @@ class ConsoleReport(TrainingReport, Report):
         state: TrainingState
         """
         self.debug(state, f"📈 Calculated accuracy: {state.accuracies[-1]}")
-

@@ -84,7 +84,15 @@ class Convolutional2D(WeightedLayer):
         return dx
 
     @classmethod
-    def generate(self, num_inputs: int, num_outputs: int, filter_size: typing.Tuple[int], stride: int = 1, pad: int = 0, activation: ActivationFunction = Identity) -> "Convolutional2D":  # type: ignore
+    def generate(
+        self,
+        num_inputs: int,
+        num_outputs: int,
+        filter_size: typing.Tuple[int],
+        stride: int = 1,
+        pad: int = 0,
+        activation: ActivationFunction = Identity,
+    ) -> "Convolutional2D":  # type: ignore
         bound = 1 / (num_inputs * np.prod(filter_size) or 1)
         return Convolutional2D(
             np.random.uniform(-bound, bound, (num_outputs, num_inputs, *filter_size)),
@@ -96,4 +104,3 @@ class Convolutional2D(WeightedLayer):
 
 
 Conv2D = Convolutional2D
-

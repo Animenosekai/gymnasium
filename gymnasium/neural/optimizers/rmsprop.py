@@ -2,6 +2,7 @@
 Uses the RMSProp update rule, which uses a moving average of squared gradient values to set adaptive per-parameter
 learning rates.
 """
+
 import typing
 
 from gymnasium import np
@@ -54,11 +55,8 @@ class RMSProp(Optimizer):
             velocity = self.velocities[id]
         except KeyError:
             velocity = np.zeros_like(current)
-        velocity = (
-            self.decay(state) * velocity + (1 - self.decay(state)) * gradient**2
-        )
+        velocity = self.decay(state) * velocity + (1 - self.decay(state)) * gradient**2
         self.velocities[id] = velocity
         return current - self.learning_rate(state) * gradient / (
             np.sqrt(velocity) + self.epsilon(state)
         )
-

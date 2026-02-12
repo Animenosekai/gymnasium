@@ -35,7 +35,13 @@ class Adam(Optimizer):
         self.momentum: typing.Dict[typing.Hashable, t.Vector] = {}
         self.t = 0
 
-    def compute(self, id: typing.Hashable, current: t.Tensor, gradient: t.Tensor, state: TrainingState):
+    def compute(
+        self,
+        id: typing.Hashable,
+        current: t.Tensor,
+        gradient: t.Tensor,
+        state: TrainingState,
+    ):
         self.t += 1
         try:
             velocity = self.velocities[id]

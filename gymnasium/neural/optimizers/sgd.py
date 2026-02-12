@@ -1,4 +1,5 @@
 """Stochastic Gradient Descent is a popular optimizer for machine learning purposes."""
+
 import typing
 
 from gymnasium import np
@@ -53,4 +54,3 @@ class SGD(Optimizer):
         )
         self.velocities[id] = velocity
         return current + velocity
-

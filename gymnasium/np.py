@@ -1,20 +1,13 @@
 JAX = False
 if JAX:
     from jax import grad, jit
-    from jax.numpy import (abs, absolute, arange, arctan, argmax, argsort,
-                           array, atleast_1d, atleast_2d, cosh, dot, empty,
-                           exp, finfo, log, max, mean, pad, pi, power, prod,
-                           sign, sqrt, sum, tanh, vectorize, where, zeros,
-                           zeros_like)
-    from numpy import random, seterr
+    from numpy import seterr
 else:  # type: ignore
-    from numpy import (abs, absolute, arange, arctan, argmax, argsort, array,
-                       atleast_1d, atleast_2d, cosh, dot, empty, exp, finfo,
-                       log, max, mean, pad, pi, power, prod, random, seterr,
-                       sign, sqrt, sum, tanh, vectorize, where, zeros,
-                       zeros_like) # type: ignore
+    from numpy import (
+        seterr,
+    )  # type: ignore
 
-    def grad(*args, **kwargs): # type: ignore
+    def grad(*args, **kwargs):  # type: ignore
         """
         Parameters
         ----------
@@ -30,8 +23,8 @@ else:  # type: ignore
     import warnings
 
     JIT_WARNING_SHOWED = False
-    
-    def jit(func): # type: ignore
+
+    def jit(func):  # type: ignore
         """
         Parameters
         ----------
@@ -48,4 +41,3 @@ else:  # type: ignore
     del warnings  # We don't need it anymore
 # Setting the error level
 seterr(all="raise")
-

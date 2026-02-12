@@ -1,4 +1,5 @@
 """Defines functions and their derivatives."""
+
 import abc
 import typing
 
@@ -68,4 +69,3 @@ class Differentiable(abc.ABC):
 
 DifferentiableFunction = typing.Union[Differentiable, typing.Type[Differentiable]]
 ActivationFunction = DifferentiableFunction
-

@@ -26,7 +26,11 @@ class AdaGrad(Optimizer):
         self.decays: typing.Dict[typing.Hashable, t.Vector] = {}
 
     def compute(
-        self, id: typing.Hashable, current: t.Vector, gradient: t.Vector, state: TrainingState
+        self,
+        id: typing.Hashable,
+        current: t.Vector,
+        gradient: t.Vector,
+        state: TrainingState,
     ) -> t.Vector:
         """
         Performs Adagrad update rules.
@@ -57,4 +61,3 @@ class AdaGrad(Optimizer):
             * gradient
             / (np.sqrt(decay) + self.epsilon(state))
         )
-

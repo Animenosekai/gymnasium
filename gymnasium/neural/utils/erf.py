@@ -28,4 +28,3 @@ def erf(x: t.Tensor) -> t.Tensor:
     t = 1.0 / (1.0 + P * x)
     y = 1.0 - ((((A5 * t + A4) * t + A3) * t + A2) * t + A1) * t * np.exp(-x * x)
     return sign * y  # erf(-x) = -erf(x)
-

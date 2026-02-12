@@ -2,6 +2,7 @@ import argparse
 
 from etiquette import __version__
 
+
 def main():
     """"""
     print("hello world")
@@ -19,4 +20,3 @@ def entry():
 
 if __name__ == "__main__":
     entry()
-

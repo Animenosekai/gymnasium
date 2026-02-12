@@ -4,6 +4,7 @@ From https://towardsdatascience.com/over-fitting-and-regularization-64d16100f45c
 > Regularization parameter (lambda) penalizes all the parameters except
 > intercept so that model generalizes the data and won't overfit.
 """
+
 import typing
 import abc
 
@@ -55,4 +56,3 @@ class Regularization(abc.ABC):
 
 
 RegularizationMethod = typing.Union[Regularization, typing.Type[Regularization]]
-

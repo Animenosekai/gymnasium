@@ -32,4 +32,3 @@ class Optimizer(abc.ABC):
         t.Vector
         """
         return current
-

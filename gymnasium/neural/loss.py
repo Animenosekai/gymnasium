@@ -64,4 +64,3 @@ class Loss(Differentiable, abc.ABC):
             The derivative of the loss.
         """
         pass
-

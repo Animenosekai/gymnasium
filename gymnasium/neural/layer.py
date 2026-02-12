@@ -5,6 +5,7 @@ A layer is a collection of neurons. The inputs to a layer are passed as
 inputs to each neuron in the layer. The outputs of the neurons in the layer
 are the outputs of the layer.
 """
+
 import abc
 import dataclasses
 import typing
@@ -12,6 +13,7 @@ import uuid
 
 from gymnasium import np
 from gymnasium import typed as t
+
 # from gymnasium.neural.activations import ActivationFunction, Identity
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.states import TrainingState
@@ -171,4 +173,3 @@ class WeightedLayer(Layer):
             biases=np.zeros((num_outputs,)),
             # activation=activation,
         )
-

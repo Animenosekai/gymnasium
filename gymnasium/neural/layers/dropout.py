@@ -62,4 +62,3 @@ class Dropout(Layer):
         np.ndarray
         """
         return errors
-

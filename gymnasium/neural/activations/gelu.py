@@ -37,4 +37,3 @@ class GELU(Differentiable):
 
 GaussianErrorLinearUnit = GELU
 GaussianErrorLU = GELU
-

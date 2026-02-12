@@ -28,4 +28,3 @@ class SoftSign(Differentiable):
         x
         """
         return 1 / np.power(1 + np.abs(x), 2)
-

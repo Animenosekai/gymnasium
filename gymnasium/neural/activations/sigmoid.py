@@ -121,4 +121,3 @@ class HardSigmoid(Differentiable):
         x
         """
         return np.where(0 < x < 1, 0.5, 0)
-

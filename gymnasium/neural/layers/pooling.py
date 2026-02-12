@@ -1,4 +1,5 @@
 """This modules defines a ``Pooling`` layer. Usually such layer is used after a convolutional layer."""
+
 import dataclasses
 import typing
 
@@ -72,4 +73,3 @@ class MaxPooling2D(Layer):
         dcol = dmax.reshape(dmax.shape[0] * dmax.shape[1] * dmax.shape[2], -1)
         dx = column_to_image(dcol, inputs.shape, *self.pool_size, self.stride, self.pad)
         return dx
-

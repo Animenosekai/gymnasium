@@ -4,4 +4,3 @@ from .prediction import PredictionState
 from .testing import TestingState
 from .training import TrainingState
 from .validation import ValidationState
-

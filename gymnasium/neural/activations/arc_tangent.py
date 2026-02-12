@@ -33,4 +33,3 @@ class ArcTangent(Differentiable):
 ArcTan = ArcTangent
 Atan = ArcTangent
 atan = ArcTangent
-

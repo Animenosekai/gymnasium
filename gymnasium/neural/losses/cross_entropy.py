@@ -3,6 +3,7 @@ from gymnasium.neural.loss import Loss
 from gymnasium.neural.utils.softmax import softmax
 from gymnasium import typed as t
 
+
 class CrossEntropyLoss(Loss):
     @classmethod
     def compute(cls, predicted, expected):
@@ -28,4 +29,3 @@ class CrossEntropyLoss(Loss):
         """
         predicted = softmax(predicted)
         return predicted - expected
-

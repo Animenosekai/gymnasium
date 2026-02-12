@@ -26,4 +26,3 @@ class Disabled(Regularization):
 
 NoRegularization = Disabled
 NoRegularizer = Disabled
-

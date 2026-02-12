@@ -82,4 +82,3 @@ def column_to_image(
             x_max = x + stride * out_w
             image[:, :, y:y_max:stride, x:x_max:stride] += col[:, :, y, x, :, :]
     return image[:, :, pad : H + pad, pad : W + pad]
-

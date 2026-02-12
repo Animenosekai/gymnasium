@@ -2,6 +2,7 @@
 Linear layers are widely used either for Dense Neural Module or Convolutional Neural Module, to cite the most
 popular. The architecture is made of two sets of ``neurons`` a.k.a ``perceptrons``, all connected with weights and biases.
 """
+
 import dataclasses
 
 from gymnasium import np
@@ -9,6 +10,7 @@ from gymnasium import typed as t
 from gymnasium.neural.layer import Cache, WeightedLayer
 from gymnasium.neural.optimizer import Optimizer
 from gymnasium.neural.states.training import TrainingState
+
 
 class LinearCache(Cache):
     inputs: t.Tensor
@@ -51,4 +53,3 @@ class Linear(WeightedLayer):
         )
         # Return the new downstream gradient
         return np.dot(errors, self.weights.T)
-

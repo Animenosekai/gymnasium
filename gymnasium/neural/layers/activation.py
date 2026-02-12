@@ -39,4 +39,3 @@ class ActivationLayer(Layer):
         """
         inputs = self.cache.inputs
         return self.activation.differentiate(inputs) * errors
-

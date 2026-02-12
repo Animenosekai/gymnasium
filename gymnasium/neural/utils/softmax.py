@@ -16,4 +16,3 @@ def softmax(tensor: t.Tensor, axis: int = 0):
         return np.exp(tensor - np.log(s + t.EPSILON))
     except FloatingPointError:
         return np.zeros_like(tensor) + t.EPSILON
-

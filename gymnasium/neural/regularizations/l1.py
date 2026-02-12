@@ -4,6 +4,7 @@ From https://towardsdatascience.com/l1-and-l2-regularization-methods-ce25e7fc831
 > adds “absolute value of magnitude” of coefficient as penalty term
 > to the loss function.
 """
+
 from gymnasium import np
 from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.regularization import Regularization
@@ -48,4 +49,3 @@ class L1(Regularization):
 L1Regularization = L1
 Lasso = L1
 LassoRegression = L1
-

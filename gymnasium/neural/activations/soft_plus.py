@@ -89,4 +89,3 @@ class ShiftedSoftPlus(Differentiable):
         x
         """
         return SoftPlus.differentiate(x)
-

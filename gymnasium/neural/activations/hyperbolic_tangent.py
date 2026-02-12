@@ -18,7 +18,7 @@ class HyperbolicTangent(Differentiable):
         x
         """
         return np.tanh(x)
-    
+
     @classmethod
     def differentiate(cls, x):
         """
@@ -49,6 +49,7 @@ class TanhExp(Differentiable):
     @classmethod
     def differentiate(cls, x):
         return np.power(1 / np.cosh(np.exp(x)), 2) * np.exp(x)
+
 
 TanhExponential = TanhExp
 TanhE = TanhExp

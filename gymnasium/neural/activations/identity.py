@@ -39,4 +39,3 @@ class Identity(Differentiable):
 
 
 Linear = Identity
-

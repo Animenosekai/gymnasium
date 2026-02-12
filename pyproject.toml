@@ -46,7 +46,7 @@ gymnasium = "gymnasium.__main__:entry"
 [project.urls]
 Homepage = "https://github.com/Animenosekai/gymnasium"
 Documentation = "https://github.com/Animenosekai/gymnasium/blob/main/README.md"
-"Issue Tracker" = "https://github.com/Animenosekai/translatepy/issues"
+"Issue Tracker" = "https://github.com/Animenosekai/gymnasium/issues"
 
 [dependency-groups]
 dev = [

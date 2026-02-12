@@ -1,4 +1,5 @@
 """Represents the current state of an activity session"""
+
 import dataclasses
 import typing
 import uuid
@@ -23,4 +24,3 @@ class State:
 
 StateType = typing.TypeVar("StateType", bound=State)
 "The state of an activity session"
-

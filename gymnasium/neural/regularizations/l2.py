@@ -2,6 +2,7 @@
 From https://towardsdatascience.com/l1-and-l2-regularization-methods-ce25e7fc831c
 > Ridge regression adds “squared magnitude” of coefficient as penalty term to the loss function.
 """
+
 from gymnasium import np
 from gymnasium.neural.layer import WeightedLayer
 from gymnasium.neural.regularization import Regularization
@@ -47,4 +48,3 @@ class L2(Regularization):
 L2Regularization = L2
 Ridge = L2
 RidgeRegression = L2
-

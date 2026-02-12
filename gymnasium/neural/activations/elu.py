@@ -39,6 +39,7 @@ class ELU(Differentiable):
         """
         return np.where(x < 0, self.alpha * (np.exp(x) - 1) + self.alpha, 1)
 
+
 ExponentialLU = ELU
 ExponentialLinearUnit = ELU
 
@@ -78,6 +79,6 @@ class SELU(Differentiable):
         """
         return np.where(x < 0, self.beta * self.alpha, self.beta)
 
+
 ScaledExponentialLU = SELU
 ScaledExponentialLinearUnit = SELU
-

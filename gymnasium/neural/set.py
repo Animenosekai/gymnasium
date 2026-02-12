@@ -2,6 +2,7 @@
 The set module
 This module contains the Set class which is used to store data for training and testing.
 """
+
 import dataclasses
 import typing
 
@@ -213,4 +214,3 @@ class Set:
         cls
         """
         return cls(np.empty(0), np.empty(0))
-

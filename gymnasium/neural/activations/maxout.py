@@ -32,4 +32,3 @@ class MaxOut(Differentiable):
 
 
 Maxout = MaxOut
-

@@ -1,6 +1,7 @@
 from gymnasium.differentiable import Differentiable
 from gymnasium import np
 
+
 class BinaryStep(Differentiable):
     """
     A binary step activation function

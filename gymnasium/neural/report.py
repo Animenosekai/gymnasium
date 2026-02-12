@@ -1,7 +1,9 @@
 """Reporters"""
+
 import typing
 from typing import Any
 from gymnasium.neural.states import State, StateType, TrainingState
+
 
 class Report:
     """The report class is used to report the progress of the network to the user."""
@@ -131,7 +133,9 @@ def reportable(state_type: typing.Type[StateType] = State):
         The type of state that the function takes.
     """
 
-    def decorator(func: typing.Callable[typing.Concatenate[typing.Any, StateType, P], None]):
+    def decorator(
+        func: typing.Callable[typing.Concatenate[typing.Any, StateType, P], None],
+    ):
         """
         Parameters
         ----------

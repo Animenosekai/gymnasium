@@ -5,6 +5,7 @@ from gymnasium import typed as t
 from gymnasium.neural.set import Set
 from gymnasium.state import State
 
+
 @dataclasses.dataclass
 class Hyper:
     """The hyperparameters for the training session"""
@@ -153,4 +154,3 @@ class TrainingState(State):
         TrainingHyper
         """
         return HyperProxy(self)
-
