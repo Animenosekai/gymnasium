@@ -4,6 +4,31 @@
 
 A simple, lightweight, and fully-typed machine learning framework built from scratch with NumPy (and JAX support).
 
+***Neural networks made approachable.***
+
+## Index
+
+- [Index](#index)
+- [Features](#features)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Using uv (Recommended)](#using-uv-recommended)
+  - [Using pip](#using-pip)
+  - [Development](#development)
+- [Usage](#usage)
+  - [Quickstart](#quickstart)
+  - [Training Loop](#training-loop)
+  - [Persistence](#persistence)
+  - [Reporters](#reporters)
+- [Advanced Features](#advanced-features)
+  - [JAX Engine](#jax-engine)
+  - [Remote Monitoring \& Control](#remote-monitoring--control)
+- [References](#references)
+- [Testing](#testing)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Features
 
 - **Pure Python & NumPy**: Core logic is implemented in NumPy for clarity and ease of installation.
@@ -18,7 +43,21 @@ A simple, lightweight, and fully-typed machine learning framework built from scr
 - **Persistence**: Save and load models using standard `.npz` and `.json` formats.
 - **Datasets**: Easy-to-use loaders for datasets like MNIST.
 
-## Installation
+## Getting Started
+
+### Prerequisites
+
+You will need Python 3.10 or newer to run this library.
+
+```bash
+# vermin output
+Minimum required versions: 3.10
+Incompatible versions:     2.x
+```
+
+> If you don't directly have Python 3.10+, `uv` will download and manage the correct version for you.
+
+### Installation
 
 ### Using uv (Recommended)
 
@@ -43,7 +82,27 @@ pip install gymnasium
 pip install "gymnasium[all]"
 ```
 
-## Example Usage
+### Development
+
+For development, we recommend using [uv](https://docs.astral.sh/uv/) to manage the environment and dependency groups.
+
+```bash
+$ git clone https://github.com/Animenosekai/gymnasium
+$ cd gymnasium
+
+# Create virtual environment and install all dependencies (including dev)
+$ uv sync
+
+# Activate the environment
+$ source .venv/bin/activate
+```
+
+> [!NOTE]
+> Alternatively, you can use `uv run <command>` to run commands within the virtual environment without activating it.
+
+## Usage
+
+### Quickstart
 
 ```bash
 python example.py
@@ -51,11 +110,50 @@ python example.py
 
 Look at `example.py` for a complete example of defining a simple feedforward network, loading the MNIST dataset, and training with a reporter.
 
+### Training Loop
+
+Gymnasium organizes training around a `Network` and `Dataset` abstraction. A typical workflow is:
+
+1. Build a network from layers.
+2. Load or create a dataset.
+3. Train with a reporter.
+
+You can browse the concrete implementations in the neural package:
+
+- Layers: `gymnasium/neural/layers`
+- Networks: `gymnasium/neural/networks`
+- Losses: `gymnasium/neural/losses`
+- Optimizers: `gymnasium/neural/optimizers`
+- Datasets: `gymnasium/neural/sets`
+
+### Persistence
+
+Networks can be saved and loaded using the built-in persistence helpers. Models are stored as `.npz` and metadata in `.json`.
+
+```python
+network.save("my_model.npz")
+loaded = Network.load("my_model.npz")
+```
+
+### Reporters
+
+Reporters are pluggable and control how training progress is displayed. You can use a console reporter like `RichReporter`, a progress-bar reporter like `TqdmReporter`, or a remote reporter like `ServerReporter`.
+
 ## Advanced Features
 
 ### JAX Engine
 
 If `jax` and `jaxlib` are installed, Gymnasium will automatically use JAX for array operations (via `gymnasium.np`). You can force the backend by setting the `GYMNASIUM_BACKEND` environment variable.
+
+Accepted values are `auto` (default), `numpy`, and `jax`.
+
+```bash
+# Force NumPy backend
+GYMNASIUM_BACKEND=numpy python example.py
+
+# Force JAX backend (requires jax + jaxlib)
+GYMNASIUM_BACKEND=jax python example.py
+```
 
 ### Remote Monitoring & Control
 
@@ -101,3 +199,27 @@ Then visit `http://127.0.0.1:8000/state` for status, or use the interactive endp
 - <https://github.com/omaraflak/Medium-Python-Neural-Network/tree/master>
 - <https://praedictia.com/page/la-reconnaissance-dimages/lhistoire-de-la-reconnaissance-dimages.html>
 - <https://arxiv.org/pdf/1412.6980.pdf>
+
+## Testing
+
+Run the full test suite with `pytest`:
+
+```bash
+pytest
+```
+
+With coverage:
+
+```bash
+pytest --cov=gymnasium --cov-report=term-missing
+```
+
+## Contributing
+
+Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+
+Please make sure to update or add tests as appropriate.
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
