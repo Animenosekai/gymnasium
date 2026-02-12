@@ -13,6 +13,7 @@ from gymnasium.neural.states.training import TrainingState
 try:
     import uvicorn
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+    from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import FileResponse
     from pydantic import BaseModel
 
@@ -25,7 +26,7 @@ except ImportError:
     class WebSocket:
         """Dummy WebSocket class."""
 
-    class WebSocketDisconnectError(Exception):
+    class WebSocketDisconnect(Exception):
         """Dummy WebSocketDisconnect exception."""
 
     class BaseModel:
@@ -33,6 +34,9 @@ except ImportError:
 
     class FileResponse:
         """Dummy FileResponse class."""
+
+    class CORSMiddleware:
+        """Dummy CORSMiddleware class."""
 
     _HAS_SERVER = False
 
@@ -86,6 +90,16 @@ class ServerReporter(TrainingReport):
         self.host = host
         self.port = port
         self.app = FastAPI(title="Gymnasium Training Server")
+
+        # Add CORS middleware to allow requests from file:// origins
+        self.app.add_middleware(
+            CORSMiddleware,
+            allow_origins=["*"],  # Allow all origins (including file://)
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+
         self.state_data: dict[str, typing.Any] = {
             "epoch": 0,
             "total_epochs": 0,
@@ -264,7 +278,7 @@ class ServerReporter(TrainingReport):
                         last_stopped = current_stopped
 
                     await asyncio.sleep(0.1)
-            except (WebSocketDisconnect, WebSocketDisconnectError):
+            except WebSocketDisconnect:
                 pass
 
     def _run_server(self) -> None:
@@ -305,6 +319,8 @@ class ServerReporter(TrainingReport):
 
         """
         self.state_data["total_epochs"] = state.hyper.epochs
+        self.state_data["learning_rate"] = state.hyper.learning_rate
+        self.state_data["batch_size"] = state.hyper.batch_size
 
     def new_epoch(self, state: TrainingState) -> None:
         """

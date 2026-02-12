@@ -118,7 +118,7 @@ class TqdmReporter(TrainingReport):
         if self.epoch_pbar is not None:
             loss = state.losses[-1] if state.losses else float("nan")
             acc = state.accuracies[-1] if state.accuracies else float("nan")
-            self.epoch_pbar.set_postfix(loss=f"{loss:.4f}", acc=f"{acc*100:.2f}%")
+            self.epoch_pbar.set_postfix(loss=f"{loss:.4f}", acc=f"{acc * 100:.2f}%")
             self.epoch_pbar.update(1)
 
     def end(self, state: TrainingState) -> None:

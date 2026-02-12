@@ -12,6 +12,7 @@ from typing import NoReturn
 
 from gymnasium import typed as t
 
+
 def _load_numpy_symbols() -> None:
     import numpy as _np
 
@@ -85,6 +86,7 @@ def _install_numpy_backend() -> None:
 def _install_jax_backend() -> None:
     global JAX, grad, jit
     from jax import grad, jit
+
     _load_numpy_symbols()
     from numpy import seterr
 
@@ -108,10 +110,7 @@ elif _backend == "jax":
 elif _backend == "numpy":
     _install_numpy_backend()
 else:
-    msg = (
-        "Unsupported GYMNASIUM_BACKEND value. "
-        "Use 'auto', 'numpy', or 'jax'."
-    )
+    msg = "Unsupported GYMNASIUM_BACKEND value. Use 'auto', 'numpy', or 'jax'."
     raise ValueError(msg)
 
 

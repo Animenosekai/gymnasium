@@ -5,8 +5,7 @@ import threading
 import typing
 
 try:
-    from rich.console import Console
-    from rich.console import Group
+    from rich.console import Console, Group
     from rich.live import Live
     from rich.panel import Panel
     from rich.progress import (
@@ -183,20 +182,28 @@ class RichReporter(TrainingReport):
         self.console.print("[green]Input patterns validated.[/green]")
         if self.overall_progress and self.epoch_task is not None:
             self.overall_progress.update(self.epoch_task, total=state.hyper.epochs)
-        
+
         # Create the epoch results table
-        self.epoch_results_table = Table(show_header=True, header_style="bold magenta", expand=True)
+        self.epoch_results_table = Table(
+            show_header=True,
+            header_style="bold magenta",
+            expand=True,
+        )
         self.epoch_results_table.add_column("Epoch", justify="right")
         self.epoch_results_table.add_column("Loss", justify="right")
         self.epoch_results_table.add_column("Accuracy", justify="right")
-        
+
         # Update Live display to show table, instructions, and progress
         if self.live and self.overall_progress:
             instructions = Panel(
                 "[dim]Press 'p' + Enter to Pause, 's' + Enter to Save, 'q' + Enter to Stop[/dim]",
                 expand=True,
             )
-            self._display_group = Group(self.epoch_results_table, instructions, self.overall_progress)
+            self._display_group = Group(
+                self.epoch_results_table,
+                instructions,
+                self.overall_progress,
+            )
             self.live.update(self._display_group)
 
     def new_epoch(self, state: TrainingState) -> None:
@@ -274,7 +281,9 @@ class RichReporter(TrainingReport):
             The training state.
 
         """
-        if state.epoch % 1 == 0 and self.epoch_results_table is not None:  # Report every epoch
+        if (
+            state.epoch % 1 == 0 and self.epoch_results_table is not None
+        ):  # Report every epoch
             loss = state.losses[-1] if state.losses else float("nan")
             acc = state.accuracies[-1] if state.accuracies else float("nan")
 
@@ -328,9 +337,9 @@ class RichReporter(TrainingReport):
             )
             summary.add_row(
                 "Accuracy",
-                f"{state.accuracies[0]*100:.2f}%",
-                f"{state.accuracies[-1]*100:.2f}%",
-                f"{best_acc*100:.2f}%",
+                f"{state.accuracies[0] * 100:.2f}%",
+                f"{state.accuracies[-1] * 100:.2f}%",
+                f"{best_acc * 100:.2f}%",
             )
 
             self.console.print(summary)
