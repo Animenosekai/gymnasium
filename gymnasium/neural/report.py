@@ -159,7 +159,7 @@ R = typing.TypeVar("R", bound=Report)
 Reporter = VoidReport | R
 
 
-def reportable(state_type: type[StateType]):
+def reportable(state_type: type[StateType]) -> typing.Callable:
     """
     Decorate a function to make it reportable.
 
@@ -179,6 +179,8 @@ def reportable(state_type: type[StateType]):
         func: typing.Callable[typing.Concatenate[typing.Any, StateType, P], typing.Any],
     ) -> typing.Callable[typing.Concatenate[typing.Any, P], typing.Any]:
         """
+        Wrap the function with reporting capabilities.
+
         Parameters
         ----------
         func : typing.Callable

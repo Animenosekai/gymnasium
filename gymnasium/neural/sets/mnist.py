@@ -63,6 +63,7 @@ def to_one_hot(labels: t.Tensor, num_classes: int = 10) -> t.Tensor:
 
 def load_mnist(
     path: str | Path,
+    *,
     one_hot: bool = True,
     normalize: bool = True,
 ) -> tuple[Set, Set]:

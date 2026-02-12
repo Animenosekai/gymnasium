@@ -1,6 +1,7 @@
 """Convolutional layers implementation."""
 
 import dataclasses
+import warnings
 
 from gymnasium import np
 from gymnasium import typed as t
@@ -52,7 +53,15 @@ class Convolutional2D(WeightedLayer):
         """
         fn, _, fh, fw = self.weights.shape
         n, _, h, w = inputs.shape
-        # TODO: display a warning if the stride does not match the input image size
+        if (h + 2 * self.pad - fh) % self.stride != 0 or (
+            w + 2 * self.pad - fw
+        ) % self.stride != 0:
+            warnings.warn(
+                "Convolution stride does not evenly divide input dimensions; "
+                "output size will be truncated.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
         out_h = int((h + 2 * self.pad - fh) // self.stride) + 1
         out_w = int((w + 2 * self.pad - fw) // self.stride) + 1
         # Convolution

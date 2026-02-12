@@ -1,3 +1,5 @@
+"""Neural network layers implementation."""
+
 from .activation import ActivationLayer
 from .convolutional import Convolutional2D
 from .dropout import Dropout

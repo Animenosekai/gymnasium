@@ -3,7 +3,6 @@
 import asyncio
 import tempfile
 import threading
-import time
 import typing
 from pathlib import Path
 
@@ -26,7 +25,7 @@ except ImportError:
     class WebSocket:
         """Dummy WebSocket class."""
 
-    class WebSocketDisconnect(Exception):
+    class WebSocketDisconnectError(Exception):
         """Dummy WebSocketDisconnect exception."""
 
     class BaseModel:
@@ -147,15 +146,14 @@ class ServerReporter(TrainingReport):
                 # or just have the reporter hold a reference to the network.
                 # Since we don't have the network ref here easily, we'll suggest adding it.
                 # However, we can use the save_path mechanism we already have.
+                self.training_state.save_event.clear()
                 self.training_state.save_path = path_str
 
                 # Wait a bit for the background loop to catch it
-                start_wait = time.time()
-                while (
-                    self.training_state.save_path is not None
-                    and time.time() - start_wait < 5
-                ):
-                    await asyncio.sleep(0.1)
+                await asyncio.to_thread(
+                    self.training_state.save_event.wait,
+                    5,
+                )
 
             p = Path(path_str)
             if p.exists():
@@ -266,7 +264,7 @@ class ServerReporter(TrainingReport):
                         last_stopped = current_stopped
 
                     await asyncio.sleep(0.1)
-            except WebSocketDisconnect:
+            except (WebSocketDisconnect, WebSocketDisconnectError):
                 pass
 
     def _run_server(self) -> None:

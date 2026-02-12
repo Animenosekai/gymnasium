@@ -1,5 +1,3 @@
-"""This modules defines a ``Pooling`` layer. Usually such layer is used after a convolutional layer."""
-
 """Pooling layers implementation."""
 
 import dataclasses

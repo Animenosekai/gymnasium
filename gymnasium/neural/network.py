@@ -128,8 +128,10 @@ class Network:
                     break
 
                 if state.save_path:
+                    state.save_event.clear()
                     self.dump(state.save_path)
                     state.save_path = None
+                    state.save_event.set()
 
                 state.batch += 1
                 report.new_batch(state)
@@ -169,7 +171,7 @@ class Network:
 
     def backprop(
         self,
-        set: Set,
+        dataset: Set,
         state: TrainingState,
         regularization: RegularizationMethod = Disabled,
     ) -> t.Tensor:
@@ -178,7 +180,7 @@ class Network:
 
         Parameters
         ----------
-        set : Set
+        dataset : Set
             The data to train on.
         state : TrainingState
             The current training state.
@@ -198,19 +200,19 @@ class Network:
         #     outputs.append(layer.forward(outputs[-1]))
         # Then we go backward through the network
         # and compute the gradients of the weights and biases
-        output = self.forward(set.inputs)
-        gradient = np.atleast_2d(self.loss_func.differentiate(output, set.expected))
+        output = self.forward(dataset.inputs)
+        gradient = np.atleast_2d(self.loss_func.differentiate(output, dataset.expected))
         for layer in reversed(self.layers):
             gradient = layer.backward(gradient, state, optimizer=self.optimizer)
         return gradient
 
-    def loss(self, set: Set) -> float:
+    def loss(self, dataset: Set) -> float:
         """
         Compute the loss for a given set.
 
         Parameters
         ----------
-        set : Set
+        dataset : Set
             The set to compute the loss for.
 
         Returns
@@ -219,16 +221,19 @@ class Network:
             The mean loss.
 
         """
-        loss_val = self.loss_func.compute(set.expected, self.forward(set.inputs))
+        loss_val = self.loss_func.compute(
+            dataset.expected,
+            self.forward(dataset.inputs),
+        )
         return float(np.mean(loss_val))
 
-    def accuracy(self, set: Set) -> float:
+    def accuracy(self, dataset: Set) -> float:
         """
         Compute the accuracy for a given set.
 
         Parameters
         ----------
-        set : Set
+        dataset : Set
             The set to compute the accuracy for.
 
         Returns
@@ -237,16 +242,16 @@ class Network:
             The accuracy.
 
         """
-        outputs = self.forward(set.inputs)
-        return Accuracy().compute(outputs, set.expected)
+        outputs = self.forward(dataset.inputs)
+        return Accuracy().compute(outputs, dataset.expected)
 
-    def recall(self, set: Set) -> float:
+    def recall(self, dataset: Set) -> float:
         """
         Compute the recall for a given set.
 
         Parameters
         ----------
-        set : Set
+        dataset : Set
             The set to compute the recall for.
 
         Returns
@@ -255,16 +260,16 @@ class Network:
             The recall.
 
         """
-        outputs = self.forward(set.inputs)
-        return Recall().compute(outputs, set.expected)
+        outputs = self.forward(dataset.inputs)
+        return Recall().compute(outputs, dataset.expected)
 
-    def precision(self, set: Set) -> float:
+    def precision(self, dataset: Set) -> float:
         """
         Compute the precision for a given set.
 
         Parameters
         ----------
-        set : Set
+        dataset : Set
             The set to compute the precision for.
 
         Returns
@@ -273,8 +278,8 @@ class Network:
             The precision.
 
         """
-        outputs = self.forward(set.inputs)
-        return Precision().compute(outputs, set.expected)
+        outputs = self.forward(dataset.inputs)
+        return Precision().compute(outputs, dataset.expected)
 
     predict = forward
     __call__ = forward
@@ -383,9 +388,11 @@ class Network:
             The file or path to dump the network to.
 
         """
+        from pathlib import Path
+
         data = self.dumps()
         if isinstance(file, str):
-            with open(file, "wb") as f:
+            with Path(file).open("wb") as f:
                 f.write(data)
         else:
             file.write(data)
@@ -416,7 +423,7 @@ class Network:
             # Reconstruct Loss and Optimizer
             def get_class(info: dict[str, str]) -> type:
                 mod = importlib.import_module(info["module"])
-                return typing.cast(type, getattr(mod, info["name"]))
+                return typing.cast("type", getattr(mod, info["name"]))
 
             def get_instance(info: dict[str, str]) -> typing.Any:
                 cls_obj = get_class(info)
@@ -439,7 +446,7 @@ class Network:
                 config: dict[str, typing.Any] = {}
                 for k, v in layer_info["config"].items():
                     if isinstance(v, dict) and v.get("type") == "class":
-                        config[k] = get_instance(typing.cast(dict[str, str], v))
+                        config[k] = get_instance(typing.cast("dict[str, str]", v))
                     else:
                         config[k] = v
 
@@ -460,8 +467,8 @@ class Network:
             # For now, we assume it's the class or a default instance
             return cls(
                 layers=layers,
-                loss_func=typing.cast(type[LossFunction], loss_func),
-                optimizer=typing.cast(type[Optimizer], optimizer_cls),
+                loss_func=typing.cast("type[LossFunction]", loss_func),
+                optimizer=typing.cast("type[Optimizer]", optimizer_cls),
             )
 
     @classmethod
@@ -480,7 +487,9 @@ class Network:
             The loaded network.
 
         """
+        from pathlib import Path
+
         if isinstance(file, str):
-            with open(file, "rb") as f:
+            with Path(file).open("rb") as f:
                 return cls.loads(f.read())
         return cls.loads(file.read())

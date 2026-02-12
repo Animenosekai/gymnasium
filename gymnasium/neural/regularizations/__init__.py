@@ -1,3 +1,5 @@
+"""Regularization methods for training neural networks."""
+
 from gymnasium.neural.regularization import Regularization, RegularizationMethod
 
 from .disabled import Disabled, NoRegularization, NoRegularizer

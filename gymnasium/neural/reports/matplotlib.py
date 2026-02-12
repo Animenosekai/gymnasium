@@ -25,7 +25,7 @@ from gymnasium.neural.states import TrainingState
 class MatplotlibReporter(TrainingReport):
     """A reporter that uses `matplotlib` to plot the training progress."""
 
-    def __init__(self, interactive: bool = True) -> None:
+    def __init__(self, *, interactive: bool = True) -> None:
         """
         Initialize the matplotlib reporter.
 

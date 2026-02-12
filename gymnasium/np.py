@@ -6,8 +6,10 @@ preferring JAX if available for operations like `grad` and `jit`,
 otherwise falling back to NumPy.
 """
 
-import typing
+import typing as pytyping
 from typing import NoReturn
+
+from gymnasium import typed as t
 
 try:
     from jax import grad, jit
@@ -17,13 +19,13 @@ try:
     JAX = True
 except ImportError:
     from numpy import *
-    from numpy import seterr  # type: ignore
+    from numpy import seterr
 
     JAX = False
 
     def grad(
-        *args: typing.Any,
-        **kwargs: typing.Any,
+        *args: pytyping.Any,
+        **kwargs: pytyping.Any,
     ) -> NoReturn:
         """
         Raise error as grad function requires JAX.
@@ -48,7 +50,7 @@ except ImportError:
 
     JIT_WARNING_SHOWED = False
 
-    def jit(func: typing.Callable) -> typing.Callable:
+    def jit(func: pytyping.Callable) -> pytyping.Callable:
         """
         Skip JIT compilation as it requires JAX.
 
@@ -75,3 +77,6 @@ except ImportError:
 
 # Setting the error level
 seterr(all="raise")
+
+# Type aliases exposed for annotation convenience
+Tensor: pytyping.TypeAlias = t.Tensor

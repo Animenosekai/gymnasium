@@ -1,3 +1,5 @@
+"""Validation state for neural network training."""
+
 import dataclasses
 
 from gymnasium.state import State
@@ -5,4 +7,4 @@ from gymnasium.state import State
 
 @dataclasses.dataclass
 class ValidationState(State):
-    pass
+    """State for validation during training."""

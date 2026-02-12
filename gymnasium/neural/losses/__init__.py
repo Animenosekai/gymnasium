@@ -1,3 +1,5 @@
+"""Loss functions for neural networks."""
+
 from gymnasium.neural.loss import Loss
 
 from .cross_entropy import CrossEntropyLoss

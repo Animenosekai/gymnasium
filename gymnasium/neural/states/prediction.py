@@ -1,3 +1,5 @@
+"""Prediction state representation."""
+
 import dataclasses
 
 from gymnasium.state import State
@@ -5,4 +7,4 @@ from gymnasium.state import State
 
 @dataclasses.dataclass
 class PredictionState(State):
-    pass
+    """The current state of a prediction session."""

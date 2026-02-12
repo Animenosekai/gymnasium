@@ -1,3 +1,5 @@
+"""State representations for different neural network operations."""
+
 from gymnasium.state import State, StateType
 
 from .prediction import PredictionState

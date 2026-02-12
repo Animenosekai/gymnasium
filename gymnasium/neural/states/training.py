@@ -6,6 +6,7 @@ training session, including hyperparameters and training data.
 """
 
 import dataclasses
+import threading
 
 from gymnasium import typed as t
 from gymnasium.neural.set import Set
@@ -171,6 +172,10 @@ class TrainingState(State):
     stop: bool = False
     pause: bool = False
     save_path: str | None = None
+    save_event: threading.Event = dataclasses.field(
+        default_factory=threading.Event,
+        repr=False,
+    )
 
     @property
     def hyper(self) -> HyperProxy:

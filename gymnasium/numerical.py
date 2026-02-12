@@ -12,6 +12,10 @@ class DifferentiationError(CalculusError):
     """Error raised when a function is not differentiable at a given point."""
 
 
+class NonDifferentiableError(DifferentiationError):
+    """Error raised when a function is not differentiable."""
+
+
 NonDifferentiable = NonDifferentiableError
 
 
