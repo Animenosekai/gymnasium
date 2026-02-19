@@ -83,7 +83,7 @@ class WebsiteReporter(ServerReporter):
         # Open the browser if requested
         if self.auto_open and not self._opened:
             # Get the path to the HTML dashboard file
-            dashboard_path = Path(__file__).parent / "training_dashboard.html"
+            dashboard_path = Path(__file__).parent / "dashboard.html"
 
             if dashboard_path.exists():
                 # Open in default browser
