@@ -41,13 +41,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-rich = ["rich>=13.7.0"]
+rich = ["rich>=15.0.0"]
 jax = ["jax>=0.4.0", "jaxlib>=0.4.0"]
 tqdm = ["tqdm>=4.66.0"]
 matplotlib = ["matplotlib>=3.8.0"]
 server = ["fastapi>=0.110.0", "uvicorn>=0.27.0", "websockets>=16.0.0"]
 all = [
-    "rich>=13.7.0",
+    "rich>=15.0.0",
     "jax>=0.4.0",
     "jaxlib>=0.4.0",
     "tqdm>=4.66.0",
